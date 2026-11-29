@@ -1,5 +1,13 @@
 <div class="wrap">
 
+  <!-- 2026-11-29 师命：导出 / 分享功能置顶（从「命盘概要」移来，不复制，避免重复按钮） -->
+  <div class="plate-bar top-actions no-print" id="topActions">
+    <button class="btn ghost sm" id="btnExportPlate" type="button">⤓ 导出命盘长图（PNG）</button>
+    <button class="btn sm" id="btnShareCardHide" type="button">🔒 分享卡 · 隐藏生日</button>
+    <button class="btn ghost sm" id="btnShareCardShow" type="button">👁 分享卡 · 含生日</button>
+    <span class="hint">长图＝阴阳两盘并排（子时两行各两盘）+ 生辰信息；两张分享卡均含姓名 / 半补 / 阳阴缺数 / 五行加权分数 / 灵穴名，只差生日行</span>
+  </div>
+
   <header class="top">
     <div class="brand">
       <h1 class="brand-t">慈海九宫格 · 即时解读</h1>
@@ -94,10 +102,6 @@
         <div class="legend" id="q-legend"></div>
         <!-- 九宫盘面（2026-11-20 加）：线性格串 → 3×3，0 出盘 -->
         <div class="plates" id="q-plates"></div>
-        <div class="plate-bar">
-          <button class="btn ghost sm" id="btnExportPlate" type="button">⤓ 导出命盘长图（PNG）</button>
-          <span class="hint">阴阳两盘 + 生辰信息，2× 高清，可直接发微信</span>
-        </div>
         <p class="sub" style="margin:8px 0 0">
           盘面符号（原版口径，《卢先生社群答疑》第 274 条）：
           <b>■ 方块＝主魂</b>　<b>▲ 三角＝辅魂</b>　<b style="color:#e04b43">○ 圆圈＝魄</b>　

@@ -2145,8 +2145,13 @@
   }
 
   function plateSVG(r, f) {
-    var W = 700, M = 36, CW = W - M * 2;      /* 内容宽 628 */
-    var CELL = 200, GAP = 14;                  /* 3×200 + 2×14 = 628 */
+    /* 2026-11-29 师命：阴阳两盘并排一行；子时则两行（当天 / 调整各一行，每行两盘）。
+       保留原 200px 格宽保证字可读，画布横向加宽；导出仍为 2× 高清。 */
+    var M = 36, CELL = 200, GAP = 14, PGAP = 20;
+    var CW = 3 * CELL + 2 * GAP;               /* 单盘宽 628 */
+    var CARDH = 30 + 3 * CELL + 2 * GAP + 14 + CELL + 34 + 36;
+    var W = M * 2 + CW * 2 + PGAP;             /* 两列总宽 1348 */
+    var COLX = [M, M + CW + PGAP];
     var FF = 'Microsoft YaHei,PingFang SC,Noto Sans SC,sans-serif';
     var SER = 'Songti SC,SimSun,serif';
     var INK = '#1e1b17', INK2 = '#5c564d', INK3 = '#8b8478', LINE = '#e5dfd4',
@@ -2191,20 +2196,17 @@
       '" stroke="' + LINE + '"/>');
     y += 18;
 
-    /* ---- 两副盘：竖向排，长图适合手机看 ---- */
+    /* ---- 两副盘：横向并排；子时再排一行「调整」 ---- */
     var po = (r.a && r.a.po) || '', lnPo = (r.a && r.a.lunarPo) || '';
     var sd = (r.a && r.a.soulDetail) || {};
 
-    function onePlate(label, grid, que, pps, who, whenTxt) {
+    function onePlate(label, grid, que, pps, who, whenTxt, px, top) {
       var g = String(grid || ''), q = String(que || ''), pp = String(pps || '');
-      var top = y;
-      /* 卡高：标题 30 + 3×CELL + 2×GAP + 0格(CELL) + gap 14 + 注 34 + padding 36 */
-      var cardH = 30 + 3 * CELL + 2 * GAP + 14 + CELL + 34 + 36;
-      R(M, top, CW, cardH, '#ffffff', LINE, false, 12);
-      var ix = M + 18, iy = top + 18;
+      R(px, top, CW, CARDH, '#ffffff', LINE, false, 12);
+      var ix = px + 18, iy = top + 18;
       T(ix, iy + 16, label, 17.5, BLUE, null, '700', SER);
       T(ix + 160, iy + 16, svgEsc(g || '—'), 15, INK3, null, null, 'Consolas,monospace');
-      if (whenTxt) T(M + CW - 18, iy + 16, svgEsc(whenTxt), 12, INK3, 'end');
+      if (whenTxt) T(px + CW - 18, iy + 16, svgEsc(whenTxt), 12, INK3, 'end');
       iy += 30;
       function cell(d, x0, y0, side) {
         var k = String(d);
@@ -2249,11 +2251,12 @@
       T(ix, z0y + CELL + 22, '0（' + (D.DIGIT_ORGAN['0'] || '小肠') + '）' + zt +
         '　·　■ 主魂　▲ 辅魂　○ 魄　★ 缺漏（重复几个＝出现几次）' +
         (who === 'yang' ? '' : '　·　阴格无主魂/辅魂口径'), 12, INK3);
-      y = top + cardH + 24;
     }
 
-    onePlate('阳格九宫 · 当天', r.yang, r.yangQue, po, 'yang', r.date);
-    onePlate('阴格九宫 · 当天', r.yin, r.yinQue, lnPo, 'yin', r.date);
+    /* 2026-11-29 师命：标题去掉「· 当天」（子时调整盘仍保留「· 调整」以区分） */
+    onePlate('阳格九宫', r.yang, r.yangQue, po, 'yang', r.date, COLX[0], y);
+    onePlate('阴格九宫', r.yin, r.yinQue, lnPo, 'yin', r.date, COLX[1], y);
+    y += CARDH + 24;
     if (r.isZishi && r.b) {
       var bp = (r.b && r.b.po) || '', blp = (r.b && r.b.lunarPo) || '';
       var bsd = (r.b && r.b.soulDetail) || {};
@@ -2266,8 +2269,9 @@
       T(M, y - 12, '—— ' + swTxt + ' → 调整格 ' + svgEsc(r.adjDate) +
         '　·　共 4 格：当天阳/阴 + 调整阳/阴 ——', 14, BLUE);
       y += 12;
-      onePlate('阳格九宫 · 调整', r.yang1, r.yangQue1, bp, 'yang', r.adjDate);
-      onePlate('阴格九宫 · 调整', r.yin1, r.yinQue1, blp, 'yin', r.adjDate);
+      onePlate('阳格九宫 · 调整', r.yang1, r.yangQue1, bp, 'yang', r.adjDate, COLX[0], y);
+      onePlate('阴格九宫 · 调整', r.yin1, r.yinQue1, blp, 'yin', r.adjDate, COLX[1], y);
+      y += CARDH + 24;
       sd = savedSd;
     }
 
@@ -2316,6 +2320,127 @@
     img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   }
 
+  /* ── 分享卡两版（2026-11-29 师命：分隐藏生日 / 含生日两种）────────────
+     老师最终样式：白底黑字一行「阳格 121121 + 阴格 1167」（2026-11-29 师命把 × 改 +）。
+     2026-11-29 追加：卡面补姓名、半补、阳/阴缺数（子时再补调整格三行）、
+     五行综合倾向得分（含藏干 + 月令旺衰加权，取 state.bazi 同源数据）、
+     养生穴位 · 灵穴推荐的简短穴位名（不做卡片，取 ACUPOINT 同源数据）。
+     两版主行完全一致；隐藏版只去掉生日 / 时辰 / 农历，解读信息两版都保留。
+     文件名隐藏版带姓名 + 两个格、不带生日；含生日版才带生日。
+     走与长图相同的「手写 SVG → Image → canvas → PNG」，零外链依赖。 */
+  function shareCardSVG(r, f, hideBirth) {
+    var W = 900, X = W / 2;
+    /* 字体列表不得内嵌双引号：外层 font-family="..." 会被提前闭合 → SVG 非法 → Image 解码失败。 */
+    var SER = 'Songti SC,SimSun,serif';
+    var INK = '#17150f', SUB = '#8b8478';
+    function digitTxt(s) {
+      var a = String(s || '').split('').filter(Boolean);
+      if (!a.length) return '无';
+      return a.map(function (d) {
+        return d + (D.DIGIT_ORGAN[d] ? '（' + D.DIGIT_ORGAN[d] + '）' : '');
+      }).join('  ');
+    }
+    /* 灵穴只取简短穴位名（与养生穴位栏同源 ACUPOINT）：末位先天主穴、其余先天辅穴、缺数后天补穴 */
+    function pushPt(arr, d, seen) {
+      if (ACUPOINT[d] && !seen[d]) { arr.push(ACUPOINT[d].pt + '穴'); seen[d] = 1; }
+    }
+    function acuMain(grid) {
+      var g = String(grid || ''), a = [], seen = {}, i;
+      if (g.length) pushPt(a, g.charAt(g.length - 1), seen);
+      for (i = 0; i < g.length - 1; i++) pushPt(a, g.charAt(i), seen);
+      return a.length ? a.join('、') : '无';
+    }
+    function acuBu(que) {
+      var q = String(que || ''), a = [], seen = {}, i;
+      for (i = 0; i < q.length; i++) pushPt(a, q.charAt(i), seen);
+      return a.length ? a.join('、') : '无';
+    }
+    var rows = [
+      '半补 ' + digitTxt(r.half),
+      '阳缺 ' + digitTxt(r.yangQue),
+      '阴缺 ' + digitTxt(r.yinQue)
+    ];
+    if (r.isZishi) {
+      rows.push('调整半补 ' + digitTxt(r.half1));
+      rows.push('调整阳缺 ' + digitTxt(r.yangQue1));
+      rows.push('调整阴缺 ' + digitTxt(r.yinQue1));
+    }
+    /* 五行综合倾向得分（含藏干 + 月令旺衰加权）：与「八字·阴阳」栏同源 state.bazi */
+    if (state.bazi) {
+      var b = state.bazi;
+      rows.push('五行加权 ' + b.ranked.map(function (wx) {
+        return wx + ' ' + b.pct[wx] + '%/' + Number(b.weighted[wx]).toFixed(1);
+      }).join(' · '));
+      rows.push('主导 ' + (b.dominant || '—') + ' · 最弱 ' + (b.weakest || '—') +
+        (b.wangApplied && b.wangApplied.length ? ' · 月令 ' + b.wangApplied.join('、') : ''));
+    }
+    /* 养生穴位 · 灵穴推荐：只列简短穴位名，不做卡片（2026-11-29 师命） */
+    rows.push('灵穴·先天 阳 ' + acuMain(r.yang) + ' ｜ 阴 ' + acuMain(r.yin));
+    rows.push('灵穴·后天 阳 ' + acuBu(r.yangQue) + ' ｜ 阴 ' + acuBu(r.yinQue));
+    if (!hideBirth) {
+      var lunarTxt = state.lunar
+        ? '农历 ' + state.lunar.y + ' 年 ' + (state.lunar.leap ? '闰' : '') + state.lunar.m + ' 月 ' + state.lunar.d + ' 日'
+        : '';
+      rows.push([f.birth || '', f.shichen || '', f.gender === 'male' ? '男' : '女', lunarTxt]
+        .filter(Boolean).join(' · '));
+    }
+    var Y0 = 172, STEP = 40;
+    var H = Y0 + (rows.length - 1) * STEP + 62;
+    var o = [];
+    o.push('<rect width="' + W + '" height="' + H + '" fill="#ffffff"/>');
+    /* 姓名单列一行（2026-11-29 师命补）：主行仍严格保留老师截图的极简样式 */
+    if (f.name) {
+      o.push('<text x="' + X + '" y="52" text-anchor="middle" font-size="26" ' +
+        'font-weight="600" fill="' + INK + '" font-family="' + SER + '">' +
+        svgEsc(f.name) + '</text>');
+    }
+    /* 主行：阳格 XXXXX + 阴格 YYYY —— 保持截图的极简样式，符号按师命用 + */
+    o.push('<text x="' + X + '" y="124" text-anchor="middle" font-size="58" ' +
+      'font-weight="700" fill="' + INK + '" font-family="' + SER + '">' +
+      '阳格 ' + svgEsc(r.yang || '—') + ' + 阴格 ' + svgEsc(r.yin || '—') + '</text>');
+    for (var i = 0; i < rows.length; i++) {
+      var fs = rows[i].length > 26 ? 18 : 21;
+      o.push('<text x="' + X + '" y="' + (Y0 + i * STEP) + '" text-anchor="middle" ' +
+        'font-size="' + fs + '" fill="' + INK + '" font-family="' + SER + '">' +
+        svgEsc(rows[i]) + '</text>');
+    }
+    o.push('<text x="' + X + '" y="' + (H - 22) + '" text-anchor="middle" ' +
+      'font-size="19" fill="' + SUB + '" font-family="' + SER + '">' +
+      '慈海九宫格 · ' + (hideBirth ? '已隐藏生日' : '含生辰') + '</text>');
+    return '<?xml version="1.0" encoding="UTF-8"?>' +
+      '<svg xmlns="' + 'http' + '://www.w3.org/2000/svg" width="' + W + '" height="' + H +
+      '" viewBox="0 0 ' + W + ' ' + H + '">' + o.join('') + '</svg>';
+  }
+
+  function exportShareCardPNG(hideBirth) {
+    if (!state.res || !state.f) {
+      window.alert('先点「开始解读」出结果，再导出分享卡。');
+      return;
+    }
+    var svg = shareCardSVG(state.res, state.f, hideBirth !== false);
+    var img = new Image();
+    img.onload = function () {
+      var S = 2;
+      var cv = document.createElement('canvas');
+      cv.width = Math.round(img.width * S);
+      cv.height = Math.round(img.height * S);
+      var g = cv.getContext('2d');
+      g.fillStyle = '#ffffff';
+      g.fillRect(0, 0, cv.width, cv.height);
+      g.drawImage(img, 0, 0, cv.width, cv.height);
+      var nm = '慈海九宫格_分享卡_阳' + String(state.res.yang || '') +
+        '_阴' + String(state.res.yin || '');
+      if (state.f.name) nm += '_' + String(state.f.name).replace(/[\\/:*?"<>|]/g, '_');
+      if (!hideBirth) nm += '_' + String(state.f.birth).replace(/[\/\\]/g, '-');
+      var a = document.createElement('a');
+      a.download = nm + '.png';
+      a.href = cv.toDataURL('image/png');
+      a.click();
+    };
+    img.onerror = function () { window.alert('SVG 转 PNG 失败：请换 Chrome / Edge 打开本页再试。'); };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+
   /* ══════════ 交互绑定 ══════════ */
   function fallbackCopy(text) {
     var ta = document.createElement('textarea');
@@ -2328,6 +2453,8 @@
   function bind() {
     $('btnRun').addEventListener('click', userRun);
     $('btnExportPlate').addEventListener('click', exportPlatePNG);
+    $('btnShareCardHide').addEventListener('click', function () { exportShareCardPNG(true); });
+    $('btnShareCardShow').addEventListener('click', function () { exportShareCardPNG(false); });
     $('btnDemo').addEventListener('click', function () {
       $('fName').value = '小李';
       $('fBirth').value = '2012-12-21';
