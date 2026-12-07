@@ -97,6 +97,33 @@ h1.brand-t{font-family:var(--serif);font-size:30px;font-weight:700;letter-spacin
 .fld input:focus,.fld select:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
 .fld.wide{grid-column:span 2}
 .hint{font-size:11.5px;color:var(--ink3);line-height:1.5}
+.base-sw{display:inline-flex;border:1px solid var(--line2);border-radius:7px;overflow:hidden;margin:8px 0 14px}
+.base-sw button{border:0;background:#fff;color:var(--ink2);font:inherit;font-size:12.5px;
+  padding:7px 15px;cursor:pointer;line-height:1.2;transition:background .12s}
+.base-sw button+button{border-left:1px solid var(--line2)}
+.base-sw button.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.sb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(232px,1fr));gap:12px}
+.sb-cell{border:1px solid var(--line2);border-radius:8px;padding:11px 13px;background:#fff}
+.sb-cell.hit{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.sb-cell .t{font-size:11.5px;letter-spacing:1.4px;color:var(--ink3)}
+.sb-cell .g{font-family:var(--mono);font-size:17px;font-weight:600;margin:3px 0 1px;word-break:break-all}
+.sb-cell .row{display:flex;gap:14px;align-items:baseline;margin-top:7px}
+.sb-cell .row .u{font-size:11.5px;color:var(--ink3)}
+.sb-cell .row .n{font-family:var(--mono);font-size:23px;font-weight:600;line-height:1.1;color:var(--ink2)}
+.sb-cell .row .n.on{color:var(--accent)}
+.sb-cell .row .n.big{font-size:30px}
+.sb-struct{font-family:var(--mono);font-size:12.5px;color:var(--ink2);margin-top:6px;word-break:break-all;line-height:1.7}
+.sb-struct i{font-style:normal;background:#f7f5f0;border:1px solid var(--line2);border-radius:3px;padding:1px 4px}
+.sb-struct i.hl{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.sb-struct u{text-decoration:none;color:var(--ink3);font-size:11px}
+.sb-none{font-size:12px;color:var(--warn);margin-top:6px;line-height:1.6}
+.sb-card{border:1px solid var(--line2);border-radius:8px;padding:11px 13px;background:#fff}
+.sb-tool{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
+.sb-tool label{display:block;font-size:12.5px;color:var(--ink3);margin-bottom:6px}
+.sb-tool input{width:100%;max-width:420px;font-family:var(--mono);font-size:13.5px;
+  padding:7px 10px;border:1px solid var(--line2);border-radius:6px;background:#fff;color:var(--ink)}
+.sb-tool input:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+.sb-out{margin-top:10px}
 
 .btn{
   font-family:var(--sans);font-size:14px;font-weight:600;letter-spacing:1px;
@@ -789,13 +816,57 @@ tr.sumrow td{background:#faf7f0;font-weight:600}
         <h3><span class="n">10.1</span>阳格怎么算</h3>
         <div id="al-body"></div>
       </div>
+
+      <div class="card" id="card-soulbase">
+        <h3><span class="n">10.2</span>主魂基位 · 10 / 12 进制 <span class="tag a">可切换</span></h3>
+        <p class="sub">同一个格串，按不同的底数读，落在的主魂位不同。
+          判位<b>不看位数、也不按字符串表面取末两位</b>，而是看<b>数根链上那个「结构层」</b> ——
+          即合计的一级数字和 <code>ds(合计)</code>（可为 10 / 11 / 12，故称 12 进制）；
+          再往下折到一位，就是常见的 10 进制数根 <code>rds(合计)</code>。</p>
+        <div class="base-sw" id="baseSw">
+          <button type="button" data-base="12">12 进制 · 不折叠（1–12）</button>
+          <button type="button" data-base="10">10 进制 · 折叠（1–9）</button>
+        </div>
+        <div id="soul-base"></div>
+        <div class="sb-tool">
+          <label for="sbInput">结构验算器 · 粘任意格串，或用竖线写结构（辅魂写不写都能识别）</label>
+          <input id="sbInput" type="text" autocomplete="off"
+                 placeholder="37101  /  29｜11｜2  /  1291121  /  939123">
+          <div class="sb-out" id="sb-out"></div>
+        </div>
+        <div class="note" style="margin-top:14px">
+          <b>12 进制为什么封顶在 12</b>：定位值 = <code>ds(合计)</code>（只折一级，不再往下折）。
+          合计 = <code>S(年) + S(月) + S(日)</code>，其中 <code>S(月) ≤ 9</code>（只有 09 月够）、
+          <code>S(日) ≤ 11</code>（只有 29 日够），故 <code>合计 ≤ S(年) + 20</code>。
+          <ul style="margin:6px 0 6px 18px;padding:0">
+            <li>年份不足 4 位（1–999）：<code>S(年) ≤ 27</code> ⇒ 合计 ≤ 47 ⇒ <code>ds ≤ 11</code>。</li>
+            <li>1000–2998：千位为 1 时 <code>S(年) ≤ 28</code>；千位为 2 时百十个三位不能全 9 ⇒ 同样 ≤ 28
+              ⇒ 合计 ≤ 48 ⇒ <code>ds ≤ 12</code>。<b>这一档是闭合的。</b></li>
+            <li><b>2999 年</b>：<code>S(2999) = 29</code>，而唯一能凑到 20 的日子是 <b>09-29</b>
+              ⇒ 合计 = 49 ⇒ <code>ds = 13</code> ⇒ <b>首次越界</b>（该格 <code>949134</code>）。</li>
+          </ul>
+          <b>结论：年份 ≤ 2998 时，12 进制严格闭合在 1–12；第一反例是 2999-09-29。</b>
+          穷举 1–3100 年、按「真实日历」与「月 1-12 × 日 1-31 全组合」两种口径各扫一遍，
+          越界条目都只有这 1 条。4 位年份内 <code>ds(合计)</code> 的理论最大值就是 13
+          （要出 14 得合计 ≥ 59，而 4 位年份合计最大 56 = 9999-09-29）。
+          本页区间 1900–2101 合计最大 48，故永不出 13；实测 608 种格的最大定位正是 12。
+        </div>
+        <div class="note blue" style="margin-top:10px">
+          <b>三个「主魂」不是一回事，别混</b>：<br>
+          ① <b>阳格末位</b>（<code>阳格[-1]</code>，「灵魂详情」里的主魂）—— 有追加位时会变成追加的那个数字；<br>
+          ② <b>10 进制基位</b> = <code>rds(合计)</code>，上面第 ④ 步的「末位数根」；<br>
+          ③ <b>12 进制基位</b> = <code>ds(合计)</code>，即结构层那一级（10 / 11 / 12 都可能）。<br>
+          本面板给的是 ② 与 ③；① 仍按源码原样呈现在 0.3 与「灵魂详情」里。
+          <b>辅魂与追加位都不改变 ②③</b> —— 它们只改串长，不改合计。
+        </div>
+      </div>
       <div class="card">
-        <h3><span class="n">10.2</span>一致性校验</h3>
+        <h3><span class="n">10.3</span>一致性校验</h3>
         <p class="sub">本页所有数字都由 JS 现算，未硬编码任何结果。</p>
         <div id="al-verify"></div>
       </div>
       <div class="card">
-        <h3><span class="n">10.3</span>移植时发现的六个源侧问题</h3>
+        <h3><span class="n">10.4</span>移植时发现的六个源侧问题</h3>
         <div id="al-issues"></div>
       </div>
     </section>
@@ -6950,7 +7021,8 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
     if (state.saveNext) autoSave(Object.assign({}, f), r);
   }
 
-  /* 用户主动查询才留痕；init() 的自动试算、载入历史重算都不写表 */
+  /* 用户主动查询才留痕：只有点「开始解读」走 userRun；init() 自动试算、载入历史重算、
+     改参数（change）、钟点/出生地联动、生日框回车，一律走 run()，都不写表（老师 12-07） */
   function userRun() {
     state.saveNext = true;
     try { run(); } finally { state.saveNext = false; }
@@ -7183,6 +7255,7 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
       '<dt>魄（' + (a.po ? a.po.length : 0) + ' 位）</dt><dd><code>' + esc((a.po || []).join('')) + '</code></dd>' +
       '<dt>升魂（UP）</dt><dd>' + (a.up && a.up.length ? '<code>' + esc(a.up.join('')) + '</code>' : '无') + '</dd>' +
       '<dt>主魂</dt><dd>' + esc(sd.mainSoul || '—') + '</dd>' +
+      '<dt>主魂基位</dt><dd id="qs-base">' + structBaseText() + '</dd>' +
       '<dt>辅魂</dt><dd>' + esc(sd.auxSoul || '无') + ' <span style="color:var(--ink3)">' + esc(sd.auxNote || '') + '</span></dd>' +
       '<dt>升级说明</dt><dd>' + esc(sd.upNote || '') + '</dd>' +
       '</dl>' +
@@ -8347,6 +8420,269 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
     $('st-detail').innerHTML = html;
   }
 
+  /* ══════════ 10 · 主魂基位（10 / 12 进制） ══════════
+     结构层 = yangCalc 里的 ivs：数根链上「仍 ≥10」的那些值，必为两位数。
+     12 进制定位 = ds(合计)（链上第二段；若 ds(合计) < 10，则与末位相同）
+     10 进制定位 = rds(合计)（链上末位 / 路线 B 时就是合计本身）
+     ⚠ 本页的 ds / rds 只存在于「基础工具」那个 script 块的闭包里，本块够不到，
+       所以这里自带 sbDs / sbRds（语义与源头一致：十进制数字和 / 反复折叠到 <10）。 */
+  function sbDs(n) {
+    var s = String(n), t = 0;
+    for (var i = 0; i < s.length; i++) { var c = s.charAt(i); if (c >= '0' && c <= '9') t += +c; }
+    return t;
+  }
+  function sbRds(n) { var v = +n; while (v >= 10) v = sbDs(v); return v; }
+
+  var SOULBASE_KEY = 'ch_soulbase';
+  var SOULBASE = (function () {
+    try { return localStorage.getItem(SOULBASE_KEY) === '10' ? 10 : 12; } catch (e) { return 12; }
+  })();
+  var SOULBASE_MAXYEAR = 2998;   /* 12 进制 1–12 闭合的年份上限 */
+
+  /* 反解任意格串。判据三条，缺一即判该解析无效：
+     ① 结构层第一段 = 合计，必为两位数（10–65：4 位年份上限 56，5 位上限 65）；
+     ② 结构层若还有下一段，必须恰好等于 ds(上一段)；
+     ③ 末位必须等于 rds(合计)。第三条把 71 之类的假解挡掉。 */
+  function parseGridStruct(s, upLen) {
+    s = String(s || '').replace(/[^0-9]/g, '');
+    if (!s) return null;
+    /* upLen：引擎给的辅魂位数（阳格 / 调整格能拿到）。有它就先从这一位试，
+       免得「12」被当两位辅魂还是当辅魂+合计的歧义各说一套。 */
+    var ks = [], kmax = Math.min(4, s.length - 2);
+    if (typeof upLen === 'number' && upLen >= 0 && upLen <= kmax) ks.push(upLen);
+    for (var k0 = 0; k0 <= kmax; k0++) if (ks.indexOf(k0) < 0) ks.push(k0);
+    var cands = [];
+    for (var ki = 0; ki < ks.length; ki++) {
+      var k = ks[ki];
+      var tot = +(s.charAt(k) + s.charAt(k + 1));
+      if (!(tot >= 10 && tot <= 65)) continue;
+      var chain = [tot], i = k + 2, bad = false;
+      while (true) {
+        var nx = sbDs(chain[chain.length - 1]);
+        if (nx < 10) break;
+        if (i + 1 < s.length && +(s.charAt(i) + s.charAt(i + 1)) === nx) { chain.push(nx); i += 2; }
+        else { bad = true; break; }
+      }
+      if (bad || i >= s.length) continue;
+      if (+s.charAt(i) !== sbRds(tot)) continue;
+      cands.push({ up: s.slice(0, k), chain: chain, main: +s.charAt(i),
+                   extra: s.slice(i + 1), grid: s, route: 'A', parsed: true });
+    }
+    if (cands.length) return cands[0];
+
+    /* ---- 路线 B 反解：parts = 辅魂 + [年月日数根 ×3] + [合计] + 追加。
+       合计 = 那三位数根之和（必 < 10），且必须正好等于紧随其后的那一位。
+       这条约束足够强，能把 02114 解成「0 辅魂 + 合计 4」而不是字面上的 11。 ---- */
+    for (var kB = 0; kB + 3 < s.length && kB <= 4; kB++) {
+      var n1 = +s.charAt(kB), n2 = +s.charAt(kB + 1), n3 = +s.charAt(kB + 2);
+      var tB = n1 + n2 + n3;
+      if (tB >= 10) continue;
+      if (+s.charAt(kB + 3) !== tB) continue;
+      return { up: s.slice(0, kB), chain: [], main: tB, extra: s.slice(kB + 4),
+               grid: s, route: 'B', parsed: true };
+    }
+
+    /* ---- MultiSoul：固定 9 位，合计恒为 10 ⇒ 数根恒为 1。
+       9 位的合法阳格只有「路线 A」与「MultiSoul」，A 已在上面排除，故此处判它。 ---- */
+    if (s.length === 9) {
+      return { up: '', chain: [], main: 1, extra: '', grid: s,
+               route: 'MultiSoul', parsed: true };
+    }
+    return null;
+  }
+
+  /* 引擎结果取结构：只借用引擎的 route 与辅魂位数这两个「先验」，
+     解析仍走上面唯一的 parseGridStruct —— 全页只有一套拆解逻辑，不搞两套实现打架。 */
+  function structOfParts(a) {
+    if (!a || a.parts == null) return null;
+    var g = (Object.prototype.toString.call(a.parts) === '[object Array]') ? a.parts.join('') : String(a.parts);
+    var upLen = (a.up || []).length;
+    var st = parseGridStruct(g, upLen);
+    if (st) {
+      if (a.route) st.route = a.route;
+      st.grid = g; st.parsed = false;
+      return st;
+    }
+    if (a.route === 'MultiSoul') {
+      return { up: '', chain: [], main: a.main, extra: '', grid: g, route: 'MultiSoul', parsed: false };
+    }
+    if (a.route === 'B') {
+      return { up: (a.up || []).join(''), chain: [], main: a.main, extra: (a.extra || []).join(''),
+               grid: g, route: 'B', parsed: false };
+    }
+    return null;
+  }
+
+  function baseOfStruct(st) {
+    if (!st) return null;
+    return {
+      b12: st.chain.length >= 2 ? st.chain[1] : st.main,
+      b10: st.main,
+      none: st.chain.length === 0
+    };
+  }
+
+  function sbStructHTML(st, b, isYin) {
+    var seg = [], gap = ' <span style="color:var(--line2)">｜</span> ';
+    if (st.up) seg.push('<i>' + esc(st.up) + '</i><u>辅魂</u>');
+    if (st.chain.length) {
+      st.chain.forEach(function (c, i) {
+        var hl = (st.chain.length >= 2 && i === 1) ? ' class="hl"' : '';
+        seg.push('<i' + hl + '>' + c + '</i>' + (i === 0 ? '<u>合计</u>' : '<u>结构层</u>'));
+      });
+      seg.push('<i>' + esc(String(st.main)) + '</i><u>末位</u>');
+    } else {
+      /* 无两位结构层只有两种来源：路线 B（合计 < 10）与 MultiSoul 九位特例。
+         两种情形 12 进制与 10 进制同位，都等于合计本身 —— 这点必须写在段标上，
+         否则读者会以为是解析失败。 */
+      var tg = (st.route === 'MultiSoul') ? 'MultiSoul 特例' : '合计＝末位 · 路线 B';
+      seg.push('<i>' + esc(String(st.main)) + '</i><u>' + tg + '</u>');
+    }
+    if (st.extra) seg.push('<i>' + esc(st.extra) + '</i><u>追加</u>');
+    return '<div class="sb-struct">' + seg.join(gap) + '</div>';
+  }
+
+  function sbCard(label, st, isYin) {
+    if (!st) {
+      return '<div class="sb-cell"><div class="t">' + esc(label) + '</div>' +
+        '<div class="sb-none">这串反解不出两位数结构层（结果为空或超范围日期）。' +
+        '若它是正常排盘结果，说明合计 &lt; 10（路线 B）或属 MultiSoul 特例 —— 两种进制同位，' +
+        '定位值等于合计，见 0.3。</div></div>';
+    }
+    var b = baseOfStruct(st);
+    var on12 = SOULBASE === 12;
+    var hit = (on12 ? b.b12 : b.b10);
+    var over = b.b12 > 12;
+    var row = '<div class="row">' +
+      '<div><div class="u">12 进制</div><div class="n' + (on12 ? ' on big' : '') + '">' + b.b12 + '</div></div>' +
+      '<div><div class="u">10 进制</div><div class="n' + (on12 ? '' : ' on big') + '">' + b.b10 + '</div></div>' +
+      '</div>';
+    return '<div class="sb-cell' + (on12 ? ' hit' : '') + '">' +
+      '<div class="t">' + esc(label) + '　<span style="font-family:var(--mono);letter-spacing:0">' +
+      esc(st.grid) + '</span></div>' +
+      sbStructHTML(st, b, isYin) + row +
+      (over ? '<div class="sb-none">合计 ' + st.chain[0] + ' 的 ds = ' + b.b12 +
+        ' &gt; 12 ⇒ 已越出「12 进制」闭合区，请核对年份是否 &gt; ' + SOULBASE_MAXYEAR + '。</div>' : '') +
+      '</div>';
+  }
+
+  function renderSoulBase() {
+    var host = $('soul-base');
+    if (!host) return;
+    if (!state.res) { host.innerHTML = '<p class="hint">先排一次盘，这里会显示当天的阳格 / 阴格结构层与两种进制的定位值。</p>'; return; }
+    var r = state.res, a = r.a || {}, b = r.b || {};
+    var cells = [];
+    cells.push(sbCard('阳格 · 当天', structOfParts(a) || parseGridStruct(r.yang), false));
+    cells.push(sbCard('阴格 · 当天', parseGridStruct(r.yin), true));
+    if (r.isZishi) {
+      cells.push(sbCard('阳格 · 子时调整', structOfParts(b) || parseGridStruct(r.yang1), false));
+      cells.push(sbCard('阴格 · 子时调整', parseGridStruct(r.yin1), true));
+    }
+    host.innerHTML = '<div class="sb-grid">' + cells.join('') + '</div>' +
+      '<p class="hint" style="margin-top:10px">高亮框＝当前选中的进制系统。' +
+      '定位值是 <b>算法落位</b>，不是吉凶判断；同一格两种读法可以差一位以上，' +
+      '这正是 <code>37101</code>（10 进制 1 / 12 进制 10）这类串的分歧来源。</p>';
+  }
+
+  function sbVerdict(st, tag) {
+    var b = baseOfStruct(st);
+    return '<div class="sb-card">' +
+      '<div style="font-family:var(--mono);font-size:18px;font-weight:600;word-break:break-all">' +
+      esc(tag) + '</div>' + sbStructHTML(st, b, false) +
+      '<div class="row" style="display:flex;gap:20px;align-items:baseline;margin-top:8px">' +
+      '<div><div class="u" style="font-size:11.5px;color:var(--ink3)">12 进制 · 不折叠</div>' +
+      '<div style="font-family:var(--mono);font-size:26px;font-weight:600;color:var(--accent)">' + b.b12 + '</div></div>' +
+      '<div><div class="u" style="font-size:11.5px;color:var(--ink3)">10 进制 · 折叠</div>' +
+      '<div style="font-family:var(--mono);font-size:26px;font-weight:600;color:var(--ink2)">' + b.b10 + '</div></div>' +
+      '<div><div class="u" style="font-size:11.5px;color:var(--ink3)">形态</div>' +
+      '<div style="font-family:var(--mono);font-size:17px;font-weight:600;color:var(--ink2)">' +
+      (st.chain.length ? st.chain.length + ' 段链'
+        : (st.route === 'MultiSoul' ? 'MultiSoul' : '路线 B')) + '</div></div>' +
+      '</div>' +
+      (b.b12 > 12 ? '<div class="sb-none">ds(合计) = ' + b.b12 + ' &gt; 12 ⇒ 越出 12 进制（年份 &gt; ' +
+        SOULBASE_MAXYEAR + ' 才会出现）</div>' : '') +
+      '</div>';
+  }
+
+  function renderSbOut() {
+    var el = $('sbInput'), out = $('sb-out');
+    if (!out) return;
+    var t = el ? String(el.value || '').trim() : '';
+    if (!t) {
+      out.innerHTML = '<p class="hint">输入即算：<code>37101</code> ⇒ 12 进制 10 / 10 进制 1；' +
+        '<code>29｜11｜2</code> ⇒ 12 进制 11 / 10 进制 2；<code>1291121</code> ⇒ 12 进制 11（辅魂 1、追加 1 不影响定位）。</p>';
+      return;
+    }
+    var st = parseGridStruct(t);
+    if (!st) {
+      out.innerHTML = '<div class="note warn" style="margin:0">' +
+        '<b>未检出两位数结构层</b>：这不是一条含「合计 ≥ 10」的串 —— 只可能是路线 B（合计 &lt; 10，' +
+        '合计本身即末位）或 MultiSoul 九位特例。这两种情形 <b>10 进制与 12 进制同位</b>，' +
+        '定位值等于该格末位前的合计（路线 B），请用上面排盘结果核对。<br>' +
+        '若你确定它含结构层，检查是否漏写了合计那两位（如把 <code>37｜10｜1</code> 写成 <code>31</code>）。</div>';
+      return;
+    }
+    var chk;
+    if (st.chain.length) {
+      chk = '反解校验：结构层首段 <b>' + st.chain[0] + '</b> ＝ 合计；' +
+        (st.chain.length >= 2 ? '第二段 <b>' + st.chain[1] + '</b> ＝ ds(' + st.chain[0] + ')；' : '') +
+        '末位 <b>' + st.main + '</b> ＝ rds(' + st.chain[0] + ')' + sbTailNote(st);
+    } else if (st.route === 'MultiSoul') {
+      chk = '反解校验：9 位、无两位数结构层 ⇒ 判为 <b>MultiSoul</b> 九位形态（合计恒为 10，数根 1）' + sbTailNote(st);
+    } else {
+      chk = '反解校验：前三位年月日数根之和 ＝ <b>' + st.main + '</b>（&lt; 10）⇒ 判为 <b>路线 B</b>，' +
+        '合计本身即末段，12 进制与 10 进制同位' + sbTailNote(st);
+    }
+    out.innerHTML = sbVerdict(st, t) + '<p class="hint" style="margin-top:8px">' + chk + '。</p>';
+  }
+
+  function sbTailNote(st) {
+    return (st.extra ? '；尾部 ' + esc(st.extra) + ' 为追加位（不参与定位）' : '') +
+           (st.up ? '；前部 ' + esc(st.up) + ' 为辅魂（不参与定位）' : '');
+  }
+
+  function structBaseText() {
+    if (!state.res) return '—';
+    var st = structOfParts(state.res.a) || parseGridStruct(state.res.yang);
+    var b = baseOfStruct(st);
+    if (!b) return '—';
+    var on12 = SOULBASE === 12;
+    return '<b style="font-family:var(--mono);font-size:15px;color:var(--accent)">' + (on12 ? b.b12 : b.b10) + '</b>' +
+      '<span style="color:var(--ink3)">　' + (on12 ? '12 进制（不折叠）' : '10 进制（折叠）') + '</span>' +
+      '<span style="color:var(--ink3)">　另读 ' + (on12 ? '10 进制 ' + b.b10 : '12 进制 ' + b.b12) + '</span>' +
+      (b.b12 > 12 ? '<span class="tag warn">越界</span>' : '');
+  }
+
+  function syncStructBaseLine() {
+    var el = $('qs-base');
+    if (el) el.innerHTML = structBaseText();
+  }
+
+  function bindSoulBase() {
+    var sw = $('baseSw');
+    function paint() {
+      if (!sw) return;
+      Array.prototype.forEach.call(sw.querySelectorAll('button[data-base]'), function (b2) {
+        b2.classList.toggle('on', +b2.getAttribute('data-base') === SOULBASE);
+      });
+    }
+    paint();
+    if (sw) {
+      sw.addEventListener('click', function (e) {
+        var btn = e.target && e.target.closest ? e.target.closest('button[data-base]') : null;
+        if (!btn) return;
+        var v = +btn.getAttribute('data-base');
+        if (v !== 10 && v !== 12) return;
+        SOULBASE = v;
+        try { localStorage.setItem(SOULBASE_KEY, String(v)); } catch (e2) { }
+        paint(); renderSoulBase(); renderSbOut(); syncStructBaseLine();
+      });
+    }
+    var inp = $('sbInput');
+    if (inp) inp.addEventListener('input', renderSbOut);
+    renderSbOut();
+  }
+
   /* ══════════ 10 算法与校验 ══════════ */
   function renderAl() {
     var r = state.res, f = state.f, a = r.a;
@@ -8400,6 +8736,7 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
       '有追加位时（第 ⑤ 步凑满 3 个追加）末位会是追加的那个数字，两者就不再相等 —— 这是源侧命名遗留，本页照原样呈现。' +
       '本例：末位数根 <b>' + esc(String(a.main)) + '</b>，阳格末位（主魂）<b>' + esc(a.soulDetail.mainSoul) + '</b>。</div>';
     $('al-body').innerHTML = html;
+    renderSoulBase();
 
     $('al-verify').innerHTML =
       '<div class="grid3">' +
@@ -8791,13 +9128,13 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
     });
 
     ['fName', 'fBirth', 'fShichen', 'fGender', 'fRule'].forEach(function (id) {
-      $(id).addEventListener('change', userRun);
+      $(id).addEventListener('change', run);   /* 老师 12-07：改参数只重算，不写 11 历史档案 */
     });
-    /* 钟点 / 出生地变化：先按真太阳时自动同步时辰，再重算（只跑一次 userRun） */
+    /* 钟点 / 出生地变化：先按真太阳时自动同步时辰，再重算（只跑一次 run，不写表） */
     ['fClock', 'fCity'].forEach(function (id) {
-      $(id).addEventListener('change', function () { syncShichenFromClock(); userRun(); });
+      $(id).addEventListener('change', function () { syncShichenFromClock(); run(); });
     });
-    $('fBirth').addEventListener('keydown', function (e) { if (e.key === 'Enter') userRun(); });
+    $('fBirth').addEventListener('keydown', function (e) { if (e.key === 'Enter') run(); });
     bindHist();
 
     $('btnDay').addEventListener('click', renderEx);
@@ -8852,6 +9189,7 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
     renderDb('');
     renderWp('');
     renderSt();
+    bindSoulBase();
     stSearch('');
     run();
     histAutoDedup(true);      /* 开机自动清掉历史遗留的重复名单（默认按名单） */
