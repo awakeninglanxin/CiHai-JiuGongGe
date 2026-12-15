@@ -494,6 +494,188 @@ tr.sumrow td{background:#faf7f0;font-weight:600}
   margin:16px 0 8px;padding-top:10px;border-top:1px dashed #e0daf7}
 .acu-red{color:#c0261b}
 
+/* ===== 13 九宫历 · 天时（2026-12-15 加）===== */
+.ts-today{padding:10px 16px;margin:12px 0 0}
+.ts-today-in{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:13px;line-height:1.6}
+.ts-today b{color:var(--accent)}
+.ts-today .ts-date{font-weight:700;font-family:var(--serif);font-size:14.5px}
+.ts-pill{display:inline-block;font-size:12px;line-height:1.6;padding:1px 8px;border-radius:999px;border:1px solid var(--line2);background:#f8f5ef;color:var(--ink2);white-space:nowrap}
+.ts-today .btn{margin-left:auto}
+.ts-cal-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 10px}
+.ts-cal-bar input[type=month]{font-family:var(--sans);font-size:13.5px;padding:5px 8px;border:1px solid var(--line2);border-radius:8px;background:#fff;color:var(--ink)}
+.ts-cal-title{font-family:var(--serif);font-weight:700;font-size:16px;margin-left:4px}
+.cal-grid{width:100%;border-collapse:separate;border-spacing:2px;table-layout:fixed;min-width:0}
+.cal-grid th{background:transparent;font-size:12px;color:var(--ink3);font-weight:600;padding:2px 0;text-align:center}
+.cal-grid td{padding:0;vertical-align:top;border:0}
+.cal-day{display:flex;flex-direction:column;gap:2px;width:100%;min-height:54px;text-align:left;padding:3px 3px 2px;border:1px solid var(--line);border-radius:7px;background:#fff;cursor:pointer;font-family:var(--sans);color:var(--ink);line-height:1.25;overflow:hidden}
+.cal-day:hover{border-color:var(--accent);background:var(--accent-soft)}
+.cal-day.is-today{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.cal-day.is-sel{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent)}
+.cal-day.is-empty{border:0;background:transparent;cursor:default}
+.cal-top{display:flex;align-items:baseline;gap:4px;justify-content:space-between}
+.cal-d{font-family:var(--mono);font-size:12.5px;font-weight:700;line-height:1.1}
+.cal-ln{font-size:8px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal-jq{align-self:flex-start;font-size:8px;line-height:1.45;padding:0 2px;border-radius:3px;background:var(--accent-soft);color:var(--accent);border:1px solid var(--line2)}
+.cal-g{display:flex;flex-direction:column;gap:1px;margin-top:auto}
+.cal-g i{font-style:normal;font-family:var(--mono);font-size:8.5px;letter-spacing:0;line-height:1.3;white-space:nowrap}
+.cal-g .yg{color:var(--yang)}
+.cal-g .ig{color:var(--yin)}
+.ts-kv{display:grid;grid-template-columns:1fr;gap:6px;margin:8px 0}
+.ts-kv .row{display:flex;gap:8px;font-size:13.5px;line-height:1.65;border-bottom:1px dashed var(--line);padding-bottom:5px}
+.ts-kv .k{flex:0 0 86px;color:var(--ink3);font-size:12px;padding-top:1px}
+.ts-kv .v{flex:1 1 auto;min-width:0;word-break:break-word}
+.ts-kv .v b{color:var(--accent)}
+.ts-plate{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.ts-plate .box{border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:#fff}
+.ts-plate .box.y{border-color:#e8cec1;background:linear-gradient(180deg,var(--yang-soft),#fff 75%)}
+.ts-plate .box.i{border-color:#c5d8e3;background:linear-gradient(180deg,var(--yin-soft),#fff 75%)}
+.ts-plate .t{font-size:12px;color:var(--ink3);letter-spacing:1px}
+.ts-plate .g{font-family:var(--mono);font-size:22px;font-weight:700;letter-spacing:1.5px}
+.ts-plate .box.y .g{color:var(--yang)}
+.ts-plate .box.i .g{color:var(--yin)}
+.ts-plate .m{font-size:12px;color:var(--ink2)}
+.ts-chips{display:inline-flex;flex-wrap:wrap;gap:5px}
+.ts-chip{font-size:12px;line-height:1.6;padding:1px 7px;border-radius:6px;border:1px solid var(--line);background:#faf8f3;color:var(--ink2);white-space:nowrap}
+.ts-chip.yi{border-color:#bcd9c8;background:#eef7f1;color:#2f6f4c}
+.ts-chip.ji{border-color:#e6c9c0;background:#fdf3f0;color:#8a4530}
+.ts-zw-head{font-family:var(--serif);font-size:16px;font-weight:700;margin:10px 0 4px;line-height:1.5}
+.ts-ring{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}
+.ts-ring button{text-align:left;font-family:var(--sans);border:1px solid var(--line);border-radius:9px;background:#fff;padding:6px 7px;cursor:pointer;color:var(--ink);line-height:1.4;min-width:0}
+.ts-ring button:hover{border-color:var(--accent)}
+.ts-ring button.on{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.ts-ring button.now{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.ts-ring button.on.now{box-shadow:inset 0 0 0 1px var(--accent),inset 0 0 0 2px var(--gold)}
+.ts-ring .sc{font-family:var(--serif);font-weight:700;font-size:13px}
+.ts-ring .rg{font-family:var(--mono);font-size:9px;color:var(--ink3);margin-left:3px;white-space:nowrap}
+.ts-ring .cur{display:inline-block;font-size:9.5px;color:var(--gold);font-weight:700;margin-left:3px}
+.ts-ring .mer{display:block;font-size:11px;color:var(--ink2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ts-ring .wx{display:inline-block;font-size:9.5px;padding:0 4px;border-radius:4px;background:#f3efe7;color:var(--ink3);margin-top:2px}
+.ts-nazi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+.ts-nazi .cell{border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:#fff}
+.ts-nazi .k{font-size:11.5px;color:var(--ink3);letter-spacing:.5px}
+.ts-nazi .v{font-size:17px;font-weight:700;font-family:var(--serif)}
+.ts-nazi .s{font-size:11.5px;color:var(--ink2)}
+.ts-lg-res{border:1px solid var(--line2);border-radius:12px;padding:12px 16px;background:linear-gradient(180deg,var(--accent-soft),transparent);margin:8px 0 10px;display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px}
+.ts-lg-res .pt{font-family:var(--serif);font-size:24px;font-weight:700;color:var(--accent)}
+.ts-lg-res .meta{font-size:13px;color:var(--ink2)}
+details.ts-fold{margin:10px 0 0}
+details.ts-fold summary{cursor:pointer;font-size:13px;color:var(--accent);font-weight:600;padding:4px 0}
+@media(max-width:700px){
+  .ts-kv,.ts-plate,.ts-nazi{grid-template-columns:1fr}
+  .ts-ring{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ts-today .btn{margin-left:0}
+}
+
+/* ===== 暗色模式（2026-12-15 加，localStorage cihai_theme）===== */
+html[data-theme="dark"]{
+  --paper:#14161a; --card:#1c1f25; --ink:#e8e3d9; --ink2:#b5aea2; --ink3:#8a8479;
+  --line:#2e333c; --line2:#3c434e; --accent:#d9955a; --accent-soft:#33261a; --gold:#d6ad58;
+  --yin:#86bbda; --yin-soft:#1b2d39; --yang:#e3906d; --yang-soft:#3a251c; --ok:#74c298; --warn:#d8aa45;
+}
+html[data-theme="dark"] body{background:var(--paper);color:var(--ink)}
+html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{color-scheme:dark}
+html[data-theme="dark"] .fld input,html[data-theme="dark"] .fld select,
+html[data-theme="dark"] .searchbar input,html[data-theme="dark"] .sb-tool input,
+html[data-theme="dark"] .hist-sel,html[data-theme="dark"] .ln-q input,
+html[data-theme="dark"] .ts-cal-bar input[type=month]{background:#20242b;color:var(--ink);border-color:var(--line2)}
+html[data-theme="dark"] .btn.ghost{background:#22262e}
+html[data-theme="dark"] .btn.ghost:hover{background:var(--accent-soft)}
+html[data-theme="dark"] nav.tabs button.on{background:var(--card)}
+html[data-theme="dark"] nav.tabs button:hover{background:#22262d}
+html[data-theme="dark"] .base-sw button{background:#20242b}
+html[data-theme="dark"] .big,html[data-theme="dark"] .plate,html[data-theme="dark"] .sb-cell,
+html[data-theme="dark"] .sb-card,html[data-theme="dark"] .ln-stage,html[data-theme="dark"] .cal-day,
+html[data-theme="dark"] .ts-ring button,html[data-theme="dark"] .ts-nazi .cell,html[data-theme="dark"] .ts-plate .box{background:#1c1f25}
+html[data-theme="dark"] .big.yin,html[data-theme="dark"] .ts-plate .box.i{background:linear-gradient(180deg,var(--yin-soft),#1c1f25 75%)}
+html[data-theme="dark"] .big.yang,html[data-theme="dark"] .ts-plate .box.y{background:linear-gradient(180deg,var(--yang-soft),#1c1f25 75%)}
+html[data-theme="dark"] .tag,html[data-theme="dark"] .chip,html[data-theme="dark"] .ts-pill,html[data-theme="dark"] .ts-chip,
+html[data-theme="dark"] .sb-struct i,html[data-theme="dark"] .miss,html[data-theme="dark"] .carried,html[data-theme="dark"] .ts-ring .wx{background:#232830;color:var(--ink2);border-color:var(--line2)}
+html[data-theme="dark"] .tag.ok{background:#1d3328;color:var(--ok);border-color:#2c5a42}
+html[data-theme="dark"] .tag.warn{background:#3a3018;color:var(--warn);border-color:#5c4b22}
+html[data-theme="dark"] .tag.lv1{background:#3a231c;color:var(--yang);border-color:#5c382c}
+html[data-theme="dark"] .tag.lv2{background:#332e1a;color:var(--gold);border-color:#55502a}
+html[data-theme="dark"] .tag.lv0{background:#232830;color:var(--ink3);border-color:var(--line2)}
+html[data-theme="dark"] .tag.n{background:#1c2c36;color:var(--yin);border-color:#2f4a59}
+html[data-theme="dark"] .tag.y{background:#38231b;color:var(--yang);border-color:#57382c}
+html[data-theme="dark"] th,html[data-theme="dark"] .hist-tbl th{background:#23272e;color:var(--ink2)}
+html[data-theme="dark"] tbody tr:nth-child(even),html[data-theme="dark"] tbody tr:nth-child(even) td{background:#1f232a}
+html[data-theme="dark"] .note{background:#2c2716;border-color:#4d4321;color:#d8c37f}
+html[data-theme="dark"] .note b{color:#ecd998}
+html[data-theme="dark"] .note.blue{background:#17262f;border-color:#2b4553;color:#9fc4d8}
+html[data-theme="dark"] .note.blue b{color:#bfdcec}
+html[data-theme="dark"] .note.warn{background:#301c16;border-color:#55302a;color:#e2a58e}
+html[data-theme="dark"] .note.warn b{color:#f0bfa9}
+html[data-theme="dark"] .md blockquote{background:#20242b}
+html[data-theme="dark"] code{background:#262b33}
+html[data-theme="dark"] .rarscore{background:linear-gradient(180deg,#22262e,#1c1f25)}
+html[data-theme="dark"] tr.sumrow td{background:#242830}
+html[data-theme="dark"] tr.rank-top td{background:#2a2518}
+html[data-theme="dark"] .bar .t{background:#2a2f37}
+html[data-theme="dark"] .acu{background:#231f36;border-color:#3c3560}
+html[data-theme="dark"] .pcell{background:#1c1f25;border-color:#3a404a}
+html[data-theme="dark"] .pcell.d1,html[data-theme="dark"] .pcell.d2{background:#232830;border-color:#3a404a}
+html[data-theme="dark"] .pcell.d3{background:#5a2f2a;border-color:#7a4038}
+html[data-theme="dark"] .pcell.d7,html[data-theme="dark"] .pcell.d8,html[data-theme="dark"] .pcell.d9{background:#4a3d1a;border-color:#6a5724}
+html[data-theme="dark"] tr.res-good{background:#1c3026!important}
+html[data-theme="dark"] tr.res-warn{background:#33201a!important}
+html[data-theme="dark"] tr.res-mid{background:#1b2833!important}
+html[data-theme="dark"] .ts-chip.yi{background:#1d3328;color:#8fd3ab;border-color:#2c5a42}
+html[data-theme="dark"] .ts-chip.ji{background:#3a231c;color:#e6a48e;border-color:#5c382c}
+html[data-theme="dark"] .top-actions{background:rgba(28,31,37,.96);box-shadow:0 2px 10px rgba(0,0,0,.4)}
+@media(max-width:600px){
+  .cal-grid{border-spacing:1px}
+  .cal-day{padding:2px 2px 1px;min-height:48px}
+  .cal-d{font-size:11px}
+  .cal-ln{font-size:7px}
+  .cal-g i{font-size:7.5px}
+  .cal-jq{font-size:7px;padding:0 1px}
+}
+
+/* ===== 14 手机号选择（2026-12-15 加，依共享页规则引擎 + 卢先生手稿）===== */
+.ph-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin:10px 0 6px}
+.ph-num{font-family:var(--mono);font-size:20px;font-weight:700;letter-spacing:1px}
+.ph-badges{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 10px}
+.ph-badge{font-size:11.5px;line-height:1.6;padding:1px 8px;border-radius:999px;border:1px solid var(--line2);background:#f8f5ef;color:var(--ink2);white-space:nowrap}
+.ph-badge.red{border-color:#e6c9c0;background:#fdf3f0;color:#a8452a}
+.ph-badge.good{border-color:#bcd9c8;background:#eef7f1;color:#2f6f4c}
+.ph-badge.warn{border-color:#e8d9a8;background:#fdf7e4;color:#8a6a11}
+.ph-sec-t{font-family:var(--serif);font-weight:700;font-size:15px;margin:14px 0 4px;color:var(--ink)}
+.ph-row{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px dashed var(--line);font-size:12.5px;line-height:1.5}
+.ph-row:last-child{border-bottom:0}
+.ph-pos{flex:0 0 78px;color:var(--ink3);font-size:11px;line-height:1.45}
+.ph-pos b{display:block;color:var(--ink2);font-size:12px}
+.ph-dig{flex:0 0 32px;text-align:center;font-family:var(--mono);font-size:18px;font-weight:700;line-height:1.4;border:1px solid var(--line);border-radius:7px;background:#faf8f3}
+.ph-mid{flex:1 1 auto;min-width:0}
+.ph-why{color:var(--ink3);font-size:11px;line-height:1.45;margin-top:1px;word-break:break-word}
+.ph-tag{display:inline-block;font-size:10.5px;line-height:1.55;padding:0 6px;border-radius:5px;margin-left:4px;border:1px solid var(--line2);white-space:nowrap}
+.ph-tag.g{color:#2f6f4c;background:#eef7f1;border-color:#bcd9c8}
+.ph-tag.r{color:#a8452a;background:#fdf3f0;border-color:#e6c9c0}
+.ph-tag.m{color:#8a6a11;background:#fdf7e4;border-color:#e8d9a8}
+.ph-tag.n{color:var(--ink3);background:#f7f5f0}
+.ph-el-jin{color:#8a6f1f}.ph-el-mu{color:#2f7a52}.ph-el-shui{color:#2f6d8f}.ph-el-huo{color:#b4442a}.ph-el-tu{color:#8a6a2b}
+.ph-quote{border-left:3px solid var(--line2);padding:4px 10px;margin:8px 0;font-size:12px;color:var(--ink2);line-height:1.6}
+html[data-theme="dark"] .ph-badge,html[data-theme="dark"] .ph-tag.n,
+html[data-theme="dark"] .ph-dig{background:#232830;border-color:var(--line2);color:var(--ink2)}
+html[data-theme="dark"] .ph-tag.g,html[data-theme="dark"] .ph-badge.good{background:#1d3328;color:#8fd3ab;border-color:#2c5a42}
+html[data-theme="dark"] .ph-tag.r,html[data-theme="dark"] .ph-badge.red{background:#3a231c;color:#e6a48e;border-color:#5c382c}
+html[data-theme="dark"] .ph-tag.m,html[data-theme="dark"] .ph-badge.warn{background:#3a3018;color:#d8c37f;border-color:#5c4b22}
+html[data-theme="dark"] .ph-el-jin{color:#d9b95e}
+html[data-theme="dark"] .ph-el-mu{color:#7cc79a}
+html[data-theme="dark"] .ph-el-shui{color:#86bbda}
+html[data-theme="dark"] .ph-el-huo{color:#e3906d}
+html[data-theme="dark"] .ph-el-tu{color:#c9a95e}
+@media(max-width:600px){
+  .ph-pos{flex:0 0 66px}
+}
+#tab-14 table{min-width:0;table-layout:fixed;font-size:11px}
+#tab-14 th,#tab-14 td{padding:3px 4px;white-space:normal;word-break:break-word;line-height:1.45;vertical-align:top}
+#tab-14 td{font-weight:500}
+#phRel6Table th:nth-child(1),#phRel6Table td:nth-child(1){width:24%}
+#phRel6Table th:nth-child(2),#phRel6Table td:nth-child(2){width:20%}
+#phRel6Table th:nth-child(3),#phRel6Table td:nth-child(3){width:28%}
+#phRel6Table th:nth-child(4),#phRel6Table td:nth-child(4){width:28%}
+
+
 </style>
 </head>
 <body>
@@ -501,6 +683,7 @@ tr.sumrow td{background:#faf7f0;font-weight:600}
 
   <!-- 2026-11-29 师命：导出 / 分享功能置顶（从「命盘概要」移来，不复制，避免重复按钮） -->
   <div class="plate-bar top-actions no-print" id="topActions">
+    <button class="btn ghost sm" id="btnTheme" type="button">🌙 暗色</button>
     <button class="btn ghost sm" id="btnExportPlate" type="button">⤓ 导出命盘长图（PNG）</button>
     <button class="btn sm" id="btnShareCardHide" type="button">🔒 分享卡 · 隐藏生日</button>
     <button class="btn ghost sm" id="btnShareCardShow" type="button">👁 分享卡 · 含生日</button>
@@ -519,6 +702,9 @@ tr.sumrow td{background:#faf7f0;font-weight:600}
       农历走 1900–2101 全表（73,779 天与 <code>lunarcalendar</code> 零差异）。
     </p>
   </header>
+
+  <!-- 2026-12-15 加：今日速览条（只读本机时间，localStorage 不写） -->
+  <div class="panel ts-today no-print" id="tsToday"></div>
 
   <!-- ============ 全局生辰参数 ============ -->
   <div class="panel" id="paramPanel">
@@ -954,6 +1140,86 @@ tr.sumrow td{background:#faf7f0;font-weight:600}
         </p>
       </div>
     </section>
+
+    <!-- ============ 13 九宫历 · 天时（2026-12-15 加） ============ -->
+    <section class="tab" id="tab-13">
+      <div class="card">
+        <h3><span class="n">13.1</span>九宫历 · 黄历 <span class="tag">1900–2101</span></h3>
+        <p class="sub">月历上直接标出<b>每天</b>的阳格 / 阴格；点某一天，下方「13.2」列出当日黄历（建除、冲煞、胎神、彭祖百忌、吉神凶煞、宜忌）与该日九宫四格，并可一键带回排盘。黄历字段来自页面内嵌的 lunar-javascript，不联网、不新增数据文件。</p>
+        <div class="ts-cal-bar">
+          <button class="btn ghost sm" id="calPrev" type="button">‹ 上月</button>
+          <input type="month" id="calMonth" min="1900-01" max="2101-12" aria-label="选择年月">
+          <button class="btn ghost sm" id="calNext" type="button">下月 ›</button>
+          <button class="btn ghost sm" id="calToday" type="button">回今天</button>
+          <span class="ts-cal-title" id="calTitle">—</span>
+        </div>
+        <div class="tw"><table class="cal-grid" id="calGrid"></table></div>
+        <p class="hint">格内上行：公历日 + 农历日（初一显示月名），节气当日标节气；下行：<span style="color:var(--yang)">阳格</span> / <span style="color:var(--yin)">阴格</span>。金框＝今天，粗框＝当前选中。黄历宜忌取自开源 lunar-javascript（MIT），与时历 APK 自带的宜忌表不同源，个别日会有出入。</p>
+      </div>
+
+      <div class="card">
+        <h3><span class="n">13.2</span>选中日 · 黄历 × 九宫 <span class="tag" id="calSelTag">—</span></h3>
+        <div id="calDetail"></div>
+      </div>
+
+      <div class="card">
+        <h3><span class="n">13.3</span>子午流注 · 纳子法开穴 <span class="tag">十二经流注</span></h3>
+        <p class="sub">十二经分主十二时辰：某经当令时，按「虚则补其母、实则泻其子、不虚不实取本穴与原穴」取五输穴。<b>本页只列经典配穴表，不做虚实辨证</b>，身体不适请就医。</p>
+        <div id="zwNow" class="ts-zw-head">—</div>
+        <div class="ts-ring" id="zwRing"></div>
+        <div id="zwDetail"></div>
+        <details class="ts-fold"><summary>展开 · 十二经纳子法开穴总表（本穴 / 原穴 / 补母 / 泻子）</summary><div class="tw" id="zwTable"></div></details>
+        <p class="hint">时辰按本机钟表时间切分（子时 23:00–01:00）；五行按本经属性（心包、三焦按相火随火行论）。五输穴五行：阴经井木→合水，阳经井金→合土。补母 / 泻子由五行生克从五输表自动推出。</p>
+      </div>
+
+      <div class="card">
+        <h3><span class="n">13.4</span>灵龟八法 · 八脉交会穴 <span class="tag">《针灸大成》</span></h3>
+        <p class="sub">选日期与时辰起盘：按《针灸大成》<b>八法逐日干支歌</b>（日干 + 日支）与<b>八法临时干支歌</b>（时干 + 时支）取数，四数相加；阳日除 9、阴日除 6，余数配九宫 → 八脉交会穴。日界按<b>子时 23:00 换日</b>：选「某日子时」即按该日 23:00 起、日干支取次日。</p>
+        <div class="frow">
+          <div class="fld"><label for="lgDate">日期</label><input type="date" id="lgDate" min="1900-01-01" max="2101-12-31"></div>
+          <div class="fld"><label for="lgShichen">时辰</label><select id="lgShichen"></select></div>
+          <div class="fld"><label for="lgMode">口径</label><select id="lgMode">
+            <option value="dacheng" selected>《针灸大成》逐日歌 + 临时歌（默认）</option>
+            <option value="simple">通行简法（日时干支同用临时歌）</option>
+          </select></div>
+          <div class="fld" style="flex-direction:row;gap:8px;align-items:flex-end">
+            <button class="btn" id="btnLg" type="button">起盘</button>
+            <button class="btn ghost" id="lgNow" type="button">此刻</button>
+          </div>
+        </div>
+        <div id="lgOut"></div>
+        <details class="ts-fold"><summary>展开 · 八法歌（余数 → 九宫 → 八穴）对照表</summary><div class="tw" id="lgMap"></div></details>
+        <p class="hint">仅供传统文化学习参考，不替代针灸诊疗。余数 0：阳日作 9（列缺）、阴日作 6（公孙）；余 5 依八法歌「照海坤二五」取照海（另有中宫寄艮取内关、或分男女的口径，见结果说明）。自检例：甲子日戊辰时 10+7+5+5=27，阳日除 9 余 0 作 9 → 列缺（《针灸大成》例）。</p>
+      </div>
+    </section>
+
+    <!-- ============ 14 手机号选择（2026-12-15 加） ============ -->
+    <section class="tab" id="tab-14">
+      <div class="card">
+        <h3><span class="n">14.1</span>手机号数字五行解析 <span class="tag">卢先生规则 · 本地离线</span></h3>
+        <p class="sub">输入 11 位手机号：<b>前五位</b>按金木水火土五位逐位判生克宜忌，<b>后六位</b>按六亲位（从右往左倒序）查 0 / 2 与财才材。规则来自共享页「手机号数字五行规则引擎」参考实现，并以《手机号选择 卢先生奇门遁甲数字算法》手稿补充。属民俗数字象征，<b>无科学依据</b>，仅供娱乐参考。</p>
+        <div class="frow">
+          <div class="fld" style="flex:2 1 240px"><label for="phInput">手机号（11 位）</label><input id="phInput" type="text" inputmode="numeric" maxlength="13" placeholder="输入 11 位手机号" autocomplete="off"></div>
+          <div class="fld" style="flex:1 1 100%;flex-direction:row;flex-wrap:wrap;gap:8px;align-items:flex-end">
+            <button class="btn" id="btnPhone" type="button">开始解析</button>
+            <button class="btn ghost" id="btnPhoneDemo" type="button">示例号码</button>
+          </div>
+        </div>
+        <p class="hint">号码只在本页即时计算，<b>不写入 localStorage、不上传任何服务器</b>；示例号码为随机编造，非真实机主。</p>
+        <div id="phOut"></div>
+      </div>
+
+      <div class="card">
+        <h3><span class="n">14.2</span>规则速查 <span class="tag">词典</span></h3>
+        <details class="ts-fold" open><summary>数字 → 五行 / 取象</summary><div class="tw" id="phDict"></div></details>
+        <details class="ts-fold"><summary>前五位 · 金木水火土位宜忌</summary><div class="tw" id="phPos5Table"></div></details>
+        <details class="ts-fold"><summary>后六位 · 六亲位（倒序）与手稿 0 / 2 含义</summary><div class="tw" id="phRel6Table"></div></details>
+        <p class="hint">
+          规则出处：前五位「0 / 2 硬忌 → 财才材 7 / 8 / 9 取象覆盖 → 明示宜忌 → 生克兜底」优先级与生克矩阵，照共享页参考实现；后六位 0 / 2 各宫位具体含义、五行留口 / 死门，采自卢先生手稿照片。手稿中「水门局最容易出漏，你只要不是 3 就行」一句，本页只原样引用，不另作推断。
+        </p>
+      </div>
+    </section>
+
 
   </main>
 </div>
@@ -6434,7 +6700,7 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
     ['命盘概要', '0'], ['详细解读', '1'], ['跌落路径', '2'], ['命理报告', '3'],
     ['中医建议', '4'], ['食疗动功', '5'], ['时空行运', '6'], ['阴阳周期', '7'],
     ['灵魂图腾库', '8'], ['频率·稀有度', '9'], ['算法与校验', '10'],
-    ['十二宫定位', '11'], ['历史档案', '12']
+    ['十二宫定位', '11'], ['历史档案', '12'], ['九宫历·天时', '13'], ['手机号选择', '14']
   ];
 
   var SHICHEN_ALL = ['子时', '丑时', '寅时', '卯时', '辰时', '巳时', '午时', '未时',
@@ -6514,6 +6780,8 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
     var secs = document.querySelectorAll('#views section.tab');
     for (var j = 0; j < secs.length; j++) secs[j].classList.toggle('on', secs[j].id === 'tab-' + i);
     if (i === 12) renderHist();
+    if (i === 13) renderTianshi();
+    if (i === 14) renderPhone();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -9268,12 +9536,698 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
     }
   }
 
+  /* ══════════════════════════════════════════════════════════════════
+     13 九宫历 · 天时（2026-12-15 加，师命）
+     · 13.1 / 13.2 月历 + 黄历：黄历字段取自页面内嵌 lunar-javascript
+       （window.Solar，MIT，1900–2101）；阳/阴格与排盘同源
+       M.yangCalc / M.yinCalc / M.missingNum，不另写算法。
+     · 13.3 子午流注 · 纳子法：十二经五输穴 + 原穴表（经典常识，自写）；
+       补母泻子由「经五行 → 母/子五行 → 五输穴五行」推导，不手抄结论。
+     · 13.4 灵龟八法：《针灸大成》八法逐日干支歌 + 八法临时干支歌 + 八法歌。
+       日界按子时 23:00 换日；余 0 阳作 9 / 阴作 6；余 5 依八法歌取照海。
+     · 全部离线计算、不联网；仅供传统文化学习参考，不替代诊断治疗。
+     ══════════════════════════════════════════════════════════════════ */
+  var TS_WD = ['日', '一', '二', '三', '四', '五', '六'];
+  var TS_GAN = '甲乙丙丁戊己庚辛壬癸';
+  var TS_ZHI = '子丑寅卯辰巳午未申酉戌亥';
+
+  /* 十二经五输穴（井荥输经合）+ 原穴。
+     阴经五输五行：井木 荥火 输土 经金 合水；阳经：井金 荥水 输木 经火 合土。
+     阴经原穴同输穴；阳经原穴另设。 */
+  var TS_WUSHU = {
+    '肺':   { full: '手太阴肺经',   wx: '金', jing: ['少商', '木'], ying: ['鱼际', '火'], shu: ['太渊', '土'], jing2: ['经渠', '金'], he: ['尺泽', '水'], yuan: '太渊' },
+    '大肠': { full: '手阳明大肠经', wx: '金', jing: ['商阳', '金'], ying: ['二间', '水'], shu: ['三间', '木'], jing2: ['阳溪', '火'], he: ['曲池', '土'], yuan: '合谷' },
+    '胃':   { full: '足阳明胃经',   wx: '土', jing: ['厉兑', '金'], ying: ['内庭', '水'], shu: ['陷谷', '木'], jing2: ['解溪', '火'], he: ['足三里', '土'], yuan: '冲阳' },
+    '脾':   { full: '足太阴脾经',   wx: '土', jing: ['隐白', '木'], ying: ['大都', '火'], shu: ['太白', '土'], jing2: ['商丘', '金'], he: ['阴陵泉', '水'], yuan: '太白' },
+    '心':   { full: '手少阴心经',   wx: '火', jing: ['少冲', '木'], ying: ['少府', '火'], shu: ['神门', '土'], jing2: ['灵道', '金'], he: ['少海', '水'], yuan: '神门' },
+    '小肠': { full: '手太阳小肠经', wx: '火', jing: ['少泽', '金'], ying: ['前谷', '水'], shu: ['后溪', '木'], jing2: ['阳谷', '火'], he: ['小海', '土'], yuan: '腕骨' },
+    '膀胱': { full: '足太阳膀胱经', wx: '水', jing: ['至阴', '金'], ying: ['足通谷', '水'], shu: ['束骨', '木'], jing2: ['昆仑', '火'], he: ['委中', '土'], yuan: '京骨' },
+    '肾':   { full: '足少阴肾经',   wx: '水', jing: ['涌泉', '木'], ying: ['然谷', '火'], shu: ['太溪', '土'], jing2: ['复溜', '金'], he: ['阴谷', '水'], yuan: '太溪' },
+    '心包': { full: '手厥阴心包经', wx: '火', jing: ['中冲', '木'], ying: ['劳宫', '火'], shu: ['大陵', '土'], jing2: ['间使', '金'], he: ['曲泽', '水'], yuan: '大陵' },
+    '三焦': { full: '手少阳三焦经', wx: '火', jing: ['关冲', '金'], ying: ['液门', '水'], shu: ['中渚', '木'], jing2: ['支沟', '火'], he: ['天井', '土'], yuan: '阳池' },
+    '胆':   { full: '足少阳胆经',   wx: '木', jing: ['足窍阴', '金'], ying: ['侠溪', '水'], shu: ['足临泣', '木'], jing2: ['阳辅', '火'], he: ['阳陵泉', '土'], yuan: '丘墟' },
+    '肝':   { full: '足厥阴肝经',   wx: '木', jing: ['大敦', '木'], ying: ['行间', '火'], shu: ['太冲', '土'], jing2: ['中封', '金'], he: ['曲泉', '水'], yuan: '太冲' }
+  };
+
+  /* 十二时辰 → 当令经（子胆、丑肝、寅肺、卯大肠、辰胃、巳脾、午心、未小肠、申膀胱、酉肾、戌心包、亥三焦）。
+     rep = 该时辰用于灵龟八法取时的代表钟点（只取时辰地支；子时按 23:00 起，23:00 换日）。 */
+  var TS_SHICHEN = [
+    { sc: '子时', range: '23:00–01:00', rep: 23, mer: '胆' },
+    { sc: '丑时', range: '01:00–03:00', rep: 2,  mer: '肝' },
+    { sc: '寅时', range: '03:00–05:00', rep: 4,  mer: '肺' },
+    { sc: '卯时', range: '05:00–07:00', rep: 6,  mer: '大肠' },
+    { sc: '辰时', range: '07:00–09:00', rep: 8,  mer: '胃' },
+    { sc: '巳时', range: '09:00–11:00', rep: 10, mer: '脾' },
+    { sc: '午时', range: '11:00–13:00', rep: 12, mer: '心' },
+    { sc: '未时', range: '13:00–15:00', rep: 14, mer: '小肠' },
+    { sc: '申时', range: '15:00–17:00', rep: 16, mer: '膀胱' },
+    { sc: '酉时', range: '17:00–19:00', rep: 18, mer: '肾' },
+    { sc: '戌时', range: '19:00–21:00', rep: 20, mer: '心包' },
+    { sc: '亥时', range: '21:00–23:00', rep: 22, mer: '三焦' }
+  ];
+
+  var TS_WX_MU = { '木': '水', '火': '木', '土': '火', '金': '土', '水': '金' };
+  var TS_WX_ZI = { '木': '火', '火': '土', '土': '金', '金': '水', '水': '木' };
+
+  /* 灵龟八法：八法歌（余数 → 卦宫 → 八脉交会穴） */
+  var TS_LG_MAP = {
+    1: { pt: '申脉', gong: '坎一', mer: '阳跷脉' },
+    2: { pt: '照海', gong: '坤二', mer: '阴跷脉' },
+    3: { pt: '外关', gong: '震三', mer: '阳维脉' },
+    4: { pt: '足临泣', gong: '巽四', mer: '带脉' },
+    5: { pt: '照海', gong: '中五寄坤', mer: '阴跷脉' },
+    6: { pt: '公孙', gong: '乾六', mer: '冲脉' },
+    7: { pt: '后溪', gong: '兑七', mer: '督脉' },
+    8: { pt: '内关', gong: '艮八', mer: '阴维脉' },
+    9: { pt: '列缺', gong: '离九', mer: '任脉' }
+  };
+  var TS_LG_PAIR = { '申脉': '后溪', '后溪': '申脉', '照海': '列缺', '列缺': '照海', '外关': '足临泣', '足临泣': '外关', '公孙': '内关', '内关': '公孙' };
+  /* 《针灸大成》：八法逐日干支歌（日干 / 日支）+ 八法临时干支歌（时干 / 时支） */
+  var TS_LG_NUM = {
+    dayGan: { '甲': 10, '己': 10, '乙': 9, '庚': 9, '丁': 8, '壬': 8, '戊': 7, '癸': 7, '丙': 7, '辛': 7 },
+    dayZhi: { '辰': 10, '戌': 10, '丑': 10, '未': 10, '申': 9, '酉': 9, '寅': 8, '卯': 8, '巳': 7, '午': 7, '亥': 7, '子': 7 },
+    tmpGan: { '甲': 9, '己': 9, '乙': 8, '庚': 8, '丙': 7, '辛': 7, '丁': 6, '壬': 6, '戊': 5, '癸': 5 },
+    tmpZhi: { '子': 9, '午': 9, '丑': 8, '未': 8, '寅': 7, '申': 7, '卯': 6, '酉': 6, '辰': 5, '戌': 5, '巳': 4, '亥': 4 }
+  };
+
+  var tsState = { y: null, m: null, sel: null, zi: null, nowSc: null };
+
+  function tsPad(n) { return (n < 10 ? '0' : '') + n; }
+  function tsISO(y, m, d) { return y + '-' + tsPad(m) + '-' + tsPad(d); }
+  function tsParseISO(iso) {
+    var m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(iso || '').trim());
+    if (!m) return null;
+    return { y: +m[1], m: +m[2], d: +m[3] };
+  }
+  function tsAddDays(p, n) {
+    var dt = new Date(Date.UTC(p.y, p.m - 1, p.d + n));
+    return { y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dt.getUTCDate() };
+  }
+  function tsWeekday(iso) {
+    var p = tsParseISO(iso);
+    return new Date(Date.UTC(p.y, p.m - 1, p.d)).getUTCDay();
+  }
+  function tsToday() {
+    var n = new Date();
+    return { y: n.getFullYear(), m: n.getMonth() + 1, d: n.getDate() };
+  }
+  function tsNowInfo() {
+    var n = new Date();
+    return {
+      y: n.getFullYear(), m: n.getMonth() + 1, d: n.getDate(),
+      h: n.getHours(), mi: n.getMinutes(),
+      iso: tsISO(n.getFullYear(), n.getMonth() + 1, n.getDate()),
+      sc: M.hourToShichen(n.getHours())
+    };
+  }
+  function tsLunar(y, m, d) { return window.Solar.fromYmd(y, m, d).getLunar(); }
+  function tsRow(sc) {
+    for (var i = 0; i < TS_SHICHEN.length; i++) if (TS_SHICHEN[i].sc === sc) return TS_SHICHEN[i];
+    return TS_SHICHEN[0];
+  }
+
+  /* ── 纳子法：按五行自动推出本穴 / 补母 / 泻子 ── */
+  function tsPointByWx(mer, wx) {
+    var w = TS_WUSHU[mer];
+    var seq = [['井', w.jing], ['荥', w.ying], ['输', w.shu], ['经', w.jing2], ['合', w.he]];
+    for (var i = 0; i < seq.length; i++) {
+      if (seq[i][1][1] === wx) return { name: seq[i][1][0], kind: seq[i][0], wx: wx };
+    }
+    return null;
+  }
+  function tsNazi(sc) {
+    var row = tsRow(sc), w = TS_WUSHU[row.mer];
+    return {
+      row: row, w: w,
+      ben: tsPointByWx(row.mer, w.wx),
+      mu: tsPointByWx(row.mer, TS_WX_MU[w.wx]),
+      zi: tsPointByWx(row.mer, TS_WX_ZI[w.wx])
+    };
+  }
+
+  /* ── 灵龟八法：日界 23:00 换日；时干按五鼠遁由日干推 ── */
+  function tsLgCalc(iso, hour, mode) {
+    var p = tsParseISO(iso);
+    if (!p) return null;
+    hour = +hour; if (isNaN(hour)) hour = 0;
+    var hp = (hour >= 23) ? tsAddDays(p, 1) : p;
+    var lun = tsLunar(hp.y, hp.m, hp.d);
+    var dg = lun.getDayGan(), dz = lun.getDayZhi();
+    var hz = M.hourToShichen(hour).replace('时', '');
+    var hg = TS_GAN[((TS_GAN.indexOf(dg) % 5) * 2 + TS_ZHI.indexOf(hz)) % 10];
+    var isYang = '甲丙戊庚壬'.indexOf(dg) >= 0;
+    var dayGanN, dayZhiN, modeTxt;
+    var tmpGanN = TS_LG_NUM.tmpGan[hg], tmpZhiN = TS_LG_NUM.tmpZhi[hz];
+    if (mode === 'simple') {
+      dayGanN = TS_LG_NUM.tmpGan[dg]; dayZhiN = TS_LG_NUM.tmpZhi[dz];
+      modeTxt = '通行简法：日、时干支同用《八法临时干支歌》数（甲己子午九…巳亥四）';
+    } else {
+      dayGanN = TS_LG_NUM.dayGan[dg]; dayZhiN = TS_LG_NUM.dayZhi[dz];
+      modeTxt = '《针灸大成》：八法逐日干支歌（日）+ 八法临时干支歌（时）';
+    }
+    var dayNum = dayGanN + dayZhiN, tmpNum = tmpGanN + tmpZhiN, sum = dayNum + tmpNum;
+    var mod = isYang ? 9 : 6;
+    var rawRem = sum % mod;
+    var rem = rawRem === 0 ? mod : rawRem;
+    var hit = TS_LG_MAP[rem];
+    return {
+      date: iso, hour: hour, sc: M.hourToShichen(hour), dayBase: tsISO(hp.y, hp.m, hp.d),
+      dg: dg, dz: dz, hg: hg, hz: hz, gzDay: dg + dz, gzTime: hg + hz,
+      isYang: isYang, dayGanN: dayGanN, dayZhiN: dayZhiN, tmpGanN: tmpGanN, tmpZhiN: tmpZhiN,
+      dayNum: dayNum, tmpNum: tmpNum, sum: sum, mod: mod, rawRem: rawRem, rem: rem,
+      pt: hit.pt, gong: hit.gong, mer: hit.mer, pair: TS_LG_PAIR[hit.pt], modeTxt: modeTxt
+    };
+  }
+
+  /* ── 黄历字段（lunar-javascript 内置宜忌 / 神煞 / 胎神 / 彭祖等）── */
+  function tsHuangli(lun) {
+    function a(x) { return (x && x.join) ? x : []; }
+    return {
+      gz: lun.getYearInGanZhi() + '年 ' + lun.getMonthInGanZhi() + '月 ' + lun.getDayInGanZhi() + '日',
+      lunar: lun.getYearInGanZhi() + '（' + lun.getYearShengXiao() + '）年 ' + lun.getMonthInChinese() + '月' + lun.getDayInChinese(),
+      zhiXing: lun.getZhiXing(),
+      tianShen: lun.getDayTianShen() + '（' + lun.getDayTianShenType() + '·' + lun.getDayTianShenLuck() + '）',
+      chong: '冲' + lun.getDayChongDesc() + ' · 煞' + lun.getDaySha(),
+      tai: lun.getDayPositionTai(),
+      pengzu: lun.getPengZuGan() + '；' + lun.getPengZuZhi(),
+      jiShen: a(lun.getDayJiShen()).join('、') || '—',
+      xiongSha: a(lun.getDayXiongSha()).join('、') || '—',
+      xiu: lun.getXiu() + '宿（' + lun.getXiuLuck() + '）',
+      yueXiang: lun.getYueXiang(),
+      yi: a(lun.getDayYi()), ji: a(lun.getDayJi())
+    };
+  }
+  function tsOrganChain(grid) {
+    var seen = {}, out = [];
+    String(grid || '').split('').forEach(function (d) {
+      var o = D.DIGIT_ORGAN[d];
+      if (o && !seen[o]) { seen[o] = 1; out.push(o); }
+    });
+    return out.join('·') || '—';
+  }
+  function tsChips(list, cls) {
+    if (!list || !list.length) return '<span class="hint">—</span>';
+    return list.map(function (x) { return '<span class="ts-chip ' + cls + '">' + esc(x) + '</span>'; }).join('');
+  }
+
+  /* ══════ 13.1 月历 ══════ */
+  function renderCal(y, m) {
+    y = +y; m = +m;
+    if (isNaN(y) || isNaN(m)) { var tt = tsToday(); y = tt.y; m = tt.m; }
+    if (y < 1900) { y = 1900; m = 1; }
+    if (y > 2101) { y = 2101; m = 12; }
+    tsState.y = y; tsState.m = m;
+    var t = tsToday(), todayIso = tsISO(t.y, t.m, t.d);
+    $('calMonth').value = y + '-' + tsPad(m);
+    $('calTitle').textContent = y + ' 年 ' + m + ' 月';
+    var first = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
+    var dim = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    var h = '<thead><tr>' + TS_WD.map(function (w) { return '<th>' + w + '</th>'; }).join('') + '</tr></thead><tbody><tr>';
+    var col = first;
+    for (var i = 0; i < first; i++) h += '<td><div class="cal-day is-empty"></div></td>';
+    for (var d = 1; d <= dim; d++) {
+      var iso = tsISO(y, m, d);
+      var lun = tsLunar(y, m, d);
+      var ln = lun.getDayInChinese();
+      if (d === 1) ln = lun.getMonthInChinese() + '月';
+      var jq = '';
+      try { jq = lun.getJieQi() || ''; } catch (e) { jq = ''; }
+      var yg = '', ig = '';
+      try { yg = M.yangCalc(y, m, d).grid; } catch (e2) {}
+      try { ig = M.yinCalc(y, m, d).grid; } catch (e3) {}
+      var cls = 'cal-day' + (iso === todayIso ? ' is-today' : '') + (iso === tsState.sel ? ' is-sel' : '');
+      h += '<td><button type="button" class="' + cls + '" data-iso="' + iso + '">' +
+        '<span class="cal-top"><span class="cal-d">' + d + '</span><span class="cal-ln">' + esc(ln) + '</span></span>' +
+        (jq ? '<span class="cal-jq">' + esc(jq) + '</span>' : '') +
+        '<span class="cal-g"><i class="yg">' + esc(yg) + '</i><i class="ig">' + esc(ig) + '</i></span>' +
+        '</button></td>';
+      col++;
+      if (col === 7 && d < dim) { h += '</tr><tr>'; col = 0; }
+    }
+    while (col < 7) { h += '<td><div class="cal-day is-empty"></div></td>'; col++; }
+    h += '</tr></tbody>';
+    $('calGrid').innerHTML = h;
+  }
+  function selectCal(iso) {
+    var p = tsParseISO(iso);
+    if (!p) return;
+    tsState.sel = iso;
+    tsState.y = p.y; tsState.m = p.m;
+    renderCal(p.y, p.m);
+    renderCalDetail(iso);
+  }
+
+  /* ══════ 13.2 选中日详情 ══════ */
+  function renderCalDetail(iso) {
+    var p = tsParseISO(iso);
+    if (!p) { $('calDetail').innerHTML = '<div class="empty">请选择日期</div>'; return; }
+    var lun = tsLunar(p.y, p.m, p.d), H = tsHuangli(lun);
+    var jqTxt = '—';
+    try {
+      var pj = lun.getPrevJieQi(), nj = lun.getNextJieQi();
+      jqTxt = '已过 ' + pj.getName() + '（' + pj.getSolar().toYmd() + '） · 下一节气 ' + nj.getName() + '（' + nj.getSolar().toYmd() + '）';
+    } catch (e) {}
+    var yg = M.yangCalc(p.y, p.m, p.d), ig = M.yinCalc(p.y, p.m, p.d);
+    var ym = M.missingNum(yg.grid, yg.po), im = M.missingNum(ig.grid, ig.po);
+    $('calSelTag').textContent = iso + ' · 周' + TS_WD[tsWeekday(iso)];
+    var h = '<div class="ts-zw-head">' + iso + ' 星期' + TS_WD[tsWeekday(iso)] + ' · 农历' + esc(H.lunar) + '</div>';
+    h += '<div class="ts-kv">' +
+      tsKv('干支', '<b>' + esc(H.gz) + '</b>') +
+      tsKv('节气', esc(jqTxt)) +
+      tsKv('建除', '建除十二神：<b>' + esc(H.zhiXing) + '</b>日 ｜ 值神：' + esc(H.tianShen)) +
+      tsKv('冲煞', esc(H.chong) + ' ｜ 胎神：' + esc(H.tai)) +
+      tsKv('彭祖百忌', esc(H.pengzu)) +
+      tsKv('吉神宜趋', esc(H.jiShen)) +
+      tsKv('凶煞宜忌', esc(H.xiongSha)) +
+      tsKv('星宿·月相', esc(H.xiu) + ' ｜ ' + esc(H.yueXiang)) +
+      '</div>';
+    h += '<div class="ts-plate">' +
+      '<div class="box y"><div class="t">本日阳格（公历）</div><div class="g">' + esc(yg.grid) + '</div>' +
+      '<div class="m">缺数 <b>' + esc(ym || '无') + '</b> ｜ ' + esc(tsOrganChain(yg.grid)) + '</div></div>' +
+      '<div class="box i"><div class="t">本日阴格（农历）</div><div class="g">' + esc(ig.grid) + '</div>' +
+      '<div class="m">缺数 <b>' + esc(im || '无') + '</b> ｜ ' + esc(tsOrganChain(ig.grid)) + '</div></div>' +
+      '</div>';
+    h += '<div class="ts-kv" style="grid-template-columns:1fr"><div class="row"><span class="k">宜</span><span class="v"><span class="ts-chips">' + tsChips(H.yi, 'yi') + '</span></span></div></div>';
+    h += '<div class="ts-kv" style="grid-template-columns:1fr"><div class="row"><span class="k">忌</span><span class="v"><span class="ts-chips">' + tsChips(H.ji, 'ji') + '</span></span></div></div>';
+    h += '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px">' +
+      '<button class="btn" type="button" id="btnUseDate" data-iso="' + iso + '">用此日排盘 → 命盘概要</button>' +
+      '<span class="hint">只改上方「阳历生日」，保留当前时辰 / 性别 / 子时规则；如选的是子时，请回表单确认前子时 / 后子时。</span></div>';
+    $('calDetail').innerHTML = h;
+  }
+  function tsKv(k, v) {
+    return '<div class="row"><span class="k">' + esc(k) + '</span><span class="v">' + v + '</span></div>';
+  }
+
+  /* ══════ 13.3 子午流注 · 纳子法 ══════ */
+  function renderZiwuNow() {
+    var info = tsNowInfo();
+    tsState.nowSc = info.sc;
+    if (!tsState.zi) tsState.zi = info.sc;
+    var nowN = tsNazi(info.sc);
+    $('zwNow').innerHTML = '现在 ' + tsPad(info.h) + ':' + tsPad(info.mi) + '（本机钟表时间）· <b>' + info.sc + '</b>（' + tsRow(info.sc).range + '）· 当令 <b>' + nowN.w.full + '</b>（五行·' + nowN.w.wx + '）';
+    renderZiwuRing();
+    renderZiwuDetail();
+  }
+  function renderZiwuRing() {
+    var h = '';
+    TS_SHICHEN.forEach(function (r) {
+      var w = TS_WUSHU[r.mer];
+      var cls = (r.sc === tsState.zi ? 'on' : '') + (r.sc === tsState.nowSc ? (tsState.zi === r.sc ? ' now' : ' now') : '');
+      h += '<button type="button" class="' + cls + '" data-sc="' + r.sc + '">' +
+        '<span class="sc">' + r.sc + '</span><span class="rg">' + r.range + '</span>' +
+        (r.sc === tsState.nowSc ? '<span class="cur">此刻</span>' : '') +
+        '<span class="mer">' + esc(w.full) + '</span><span class="wx">五行·' + w.wx + '</span></button>';
+    });
+    $('zwRing').innerHTML = h;
+  }
+  function renderZiwuDetail() {
+    var n = tsNazi(tsState.zi || '子时'), w = n.w;
+    var h = '<div class="ts-zw-head">' + n.row.sc + '（' + n.row.range + '）· ' + esc(w.full) + '（五行·' + w.wx + '）</div>';
+    h += '<div class="ts-nazi">' +
+      tsNaziCell('本穴 · 不虚不实取之', n.ben.name, n.ben.kind + '穴 · ' + n.ben.wx + '（与本经五行同）') +
+      tsNaziCell('原穴 · 一时取十二经之原', w.yuan, '阴经原穴同输穴；阳经原穴另设') +
+      tsNaziCell('虚证 · 虚则补其母', n.mu.name, n.mu.kind + '穴 · ' + n.mu.wx + '（本经' + w.wx + '，母为' + TS_WX_MU[w.wx] + '）') +
+      tsNaziCell('实证 · 实则泻其子', n.zi.name, n.zi.kind + '穴 · ' + n.zi.wx + '（本经' + w.wx + '，子为' + TS_WX_ZI[w.wx] + '）') +
+      '</div>';
+    h += '<p class="hint">「本穴 / 补母 / 泻子」不是手抄结论：程序从五输穴五行表按「同我者本、生我者母、我生者子」自动推出。虚实辨证与针刺属医疗行为，请由执业医师判断。</p>';
+    $('zwDetail').innerHTML = h;
+  }
+  function tsNaziCell(k, v, s) {
+    return '<div class="cell"><div class="k">' + esc(k) + '</div><div class="v">' + esc(v) + '</div><div class="s">' + esc(s) + '</div></div>';
+  }
+  function renderZiwuTable() {
+    var rows = TS_SHICHEN.map(function (r) {
+      var n = tsNazi(r.sc), w = n.w;
+      return '<tr><td>' + r.sc + '</td><td>' + r.range + '</td><td>' + esc(w.full) + '（' + w.wx + '）</td>' +
+        '<td>' + esc(n.ben.name) + '（' + n.ben.kind + n.ben.wx + '）</td><td>' + esc(w.yuan) + '</td>' +
+        '<td>' + esc(n.mu.name) + '（' + n.mu.kind + n.mu.wx + '）</td><td>' + esc(n.zi.name) + '（' + n.zi.kind + n.zi.wx + '）</td></tr>';
+    }).join('');
+    $('zwTable').innerHTML = '<table><thead><tr><th>时辰</th><th>时段</th><th>当令经（五行）</th><th>本穴</th><th>原穴</th><th>虚证补母</th><th>实证泻子</th></tr></thead><tbody>' + rows + '</tbody></table>';
+  }
+
+  /* ══════ 13.4 灵龟八法 ══════ */
+  function renderLinggui() {
+    var iso = $('lgDate').value, sc = $('lgShichen').value || '子时', mode = $('lgMode').value || 'dacheng';
+    if (!iso) { $('lgOut').innerHTML = '<div class="empty">请选择日期</div>'; return; }
+    var r = tsLgCalc(iso, tsRow(sc).rep, mode);
+    if (!r) { $('lgOut').innerHTML = '<div class="empty">日期无效</div>'; return; }
+    var h = '<div class="ts-lg-res"><span class="pt">' + esc(r.pt) + '</span>' +
+      '<span class="meta">' + esc(r.gong) + ' · 通' + esc(r.mer) + ' · 配穴 <b>' + esc(r.pair) + '</b></span></div>';
+    h += '<div class="ts-kv">' +
+      tsKv('日柱', '<b>' + r.gzDay + '日</b>（' + (r.isYang ? '阳日 → 除 9' : '阴日 → 除 6') + '）' +
+        (r.dayBase !== r.date ? ' ｜ 子时 23:00 换日，日干支取 ' + r.dayBase : '')) +
+      tsKv('日干支数', '日干 ' + r.dg + '＝' + r.dayGanN + ' ＋ 日支 ' + r.dz + '＝' + r.dayZhiN + ' ＝ <b>' + r.dayNum + '</b>') +
+      tsKv('时柱', '<b>' + r.gzTime + '时</b>（' + r.sc + ' ' + tsRow(r.sc).range + '）') +
+      tsKv('时干支数', '时干 ' + r.hg + '＝' + r.tmpGanN + ' ＋ 时支 ' + r.hz + '＝' + r.tmpZhiN + ' ＝ <b>' + r.tmpNum + '</b>') +
+      tsKv('算式', r.dayNum + ' ＋ ' + r.tmpNum + ' ＝ <b>' + r.sum + '</b>；' + r.sum + ' ÷ ' + r.mod + ' ＝ ' + Math.floor(r.sum / r.mod) + ' 余 ' + r.rawRem +
+        (r.rawRem === 0 ? '（除尽，按 ' + r.mod + ' 取）' : '') + ' → 余 <b>' + r.rem + '</b> → ' + esc(r.gong) + ' · <b>' + esc(r.pt) + '</b>') +
+      tsKv('口径', esc(r.modeTxt)) +
+      '</div>';
+    if (r.rem === 5) {
+      h += '<div class="note blue">余数 <b>5</b> 居中宫：本页依《针灸大成》八法歌「照海坤二五」取 <b>照海</b>；另有「中宫寄艮 → 内关（艮八）」或分男 / 女取穴的口径，内关可作参照配穴。</div>';
+    }
+    if (mode === 'simple') {
+      h += '<div class="note">当前为「通行简法」口径（日、时干支都按 甲己子午九…巳亥四 取数）。《针灸大成》原法日干支另按「八法逐日干支歌」（甲己辰戌丑未十…）取数，两者结果可能不同；切回默认口径可对照。</div>';
+    }
+    $('lgOut').innerHTML = h;
+  }
+  function renderLgMap() {
+    var rows = '';
+    for (var n = 1; n <= 9; n++) {
+      var m = TS_LG_MAP[n];
+      rows += '<tr><td>' + n + '</td><td>' + esc(m.gong) + '</td><td>' + esc(m.pt) + '</td><td>' + esc(m.mer) + '</td></tr>';
+    }
+    $('lgMap').innerHTML = '<table><thead><tr><th>余数</th><th>卦宫</th><th>八脉交会穴</th><th>通奇经</th></tr></thead><tbody>' + rows + '</tbody></table>';
+  }
+
+  /* ══════ 今日速览条 ══════ */
+  function renderTodayStrip() {
+    var box = $('tsToday'); if (!box) return;
+    var info = tsNowInfo();
+    var p = tsParseISO(info.iso);
+    var lun = tsLunar(p.y, p.m, p.d), H = tsHuangli(lun);
+    var zi = tsNazi(info.sc);
+    var lg = tsLgCalc(info.iso, info.h, 'dacheng');
+    var yi = H.yi.slice(0, 4).join('、') || '—';
+    var ji = H.ji.slice(0, 4).join('、') || '—';
+    box.innerHTML = '<div class="ts-today-in">' +
+      '<span class="ts-date">今日 ' + info.iso + ' 周' + TS_WD[tsWeekday(info.iso)] + '</span>' +
+      '<span class="ts-pill">' + esc(lun.getDayInGanZhi()) + '日 · 建除' + esc(H.zhiXing) + '</span>' +
+      '<span class="ts-pill">' + info.sc + ' · ' + esc(zi.w.full) + '</span>' +
+      '<span>纳子 本穴 <b>' + esc(zi.ben.name) + '</b> · 原穴 <b>' + esc(zi.w.yuan) + '</b></span>' +
+      '<span>灵龟 <b>' + esc(lg.pt) + '</b>（' + esc(lg.gong) + '）</span>' +
+      '<span class="hint" style="flex:1 1 220px">宜 ' + esc(yi) + ' ｜ 忌 ' + esc(ji) + '</span>' +
+      '<button class="btn ghost sm" type="button" data-goto="13">看今日黄历 ›</button>' +
+      '</div>';
+  }
+
+  /* ══════ 13 页总渲染 + 事件 ══════ */
+  function renderTianshi() {
+    if (!tsState.y) {
+      var t = tsToday();
+      tsState.y = t.y; tsState.m = t.m; tsState.sel = tsISO(t.y, t.m, t.d);
+    }
+    renderCal(tsState.y, tsState.m);
+    renderCalDetail(tsState.sel);
+    renderZiwuNow();
+    renderZiwuTable();
+    renderLinggui();
+    renderLgMap();
+  }
+  function initTianshi() {
+    var t = tsToday();
+    tsState.y = t.y; tsState.m = t.m; tsState.sel = tsISO(t.y, t.m, t.d); tsState.zi = null;
+    $('calMonth').value = t.y + '-' + tsPad(t.m);
+    $('lgDate').value = tsState.sel;
+    $('lgShichen').innerHTML = TS_SHICHEN.map(function (r) {
+      return '<option value="' + r.sc + '">' + r.sc + '（' + r.range + '）</option>';
+    }).join('');
+    $('lgShichen').value = M.hourToShichen(new Date().getHours());
+
+    $('calPrev').addEventListener('click', function () {
+      var m = tsState.m - 1, y = tsState.y;
+      if (m < 1) { m = 12; y--; }
+      if (y < 1900) { y = 1900; m = 1; }
+      renderCal(y, m);
+    });
+    $('calNext').addEventListener('click', function () {
+      var m = tsState.m + 1, y = tsState.y;
+      if (m > 12) { m = 1; y++; }
+      if (y > 2101) { y = 2101; m = 12; }
+      renderCal(y, m);
+    });
+    $('calMonth').addEventListener('change', function () {
+      var mm = /^(\d{4})-(\d{2})$/.exec(this.value);
+      if (mm) renderCal(+mm[1], +mm[2]);
+    });
+    $('calToday').addEventListener('click', function () {
+      var n = tsToday(), iso = tsISO(n.y, n.m, n.d);
+      tsState.sel = iso;
+      renderCal(n.y, n.m);
+      renderCalDetail(iso);
+    });
+    $('calGrid').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-iso]');
+      if (b) selectCal(b.getAttribute('data-iso'));
+    });
+    $('calDetail').addEventListener('click', function (e) {
+      var b = e.target.closest('#btnUseDate');
+      if (!b) return;
+      $('fBirth').value = b.getAttribute('data-iso');
+      run();
+      switchTab(0);
+    });
+    $('zwRing').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-sc]');
+      if (!b) return;
+      tsState.zi = b.getAttribute('data-sc');
+      renderZiwuRing();
+      renderZiwuDetail();
+    });
+    $('btnLg').addEventListener('click', renderLinggui);
+    $('lgShichen').addEventListener('change', renderLinggui);
+    $('lgMode').addEventListener('change', renderLinggui);
+    $('lgDate').addEventListener('change', renderLinggui);
+    $('lgNow').addEventListener('click', function () {
+      var info = tsNowInfo();
+      $('lgDate').value = info.iso;
+      $('lgShichen').value = info.sc;
+      renderLinggui();
+    });
+    $('tsToday').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-goto]');
+      if (b) switchTab(+b.getAttribute('data-goto'));
+    });
+
+    renderTodayStrip();
+    setInterval(function () {
+      try {
+        renderTodayStrip();
+        if (state.tab === 13) {
+          var info = tsNowInfo();
+          if (info.sc !== tsState.nowSc) renderZiwuNow();
+        }
+      } catch (e) {}
+    }, 60000);
+  }
+
+  /* ══════ 暗色模式（localStorage 键 cihai_theme，只存本机）══════ */
+  var THEME_KEY = 'cihai_theme';
+  function applyTheme(mode, persist) {
+    mode = (mode === 'dark') ? 'dark' : 'light';
+    var root = document.documentElement;
+    if (mode === 'dark') root.setAttribute('data-theme', 'dark');
+    else root.removeAttribute('data-theme');
+    var b = $('btnTheme');
+    if (b) b.textContent = mode === 'dark' ? '☀ 日间' : '🌙 暗色';
+    if (persist !== false) {
+      try { localStorage.setItem(THEME_KEY, mode); } catch (e) {}
+    }
+  }
+  function initTheme() {
+    var m = 'light';
+    try { m = localStorage.getItem(THEME_KEY) || 'light'; } catch (e) {}
+    applyTheme(m, false);
+    var b = $('btnTheme');
+    if (b) b.addEventListener('click', function () {
+      var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      applyTheme(cur === 'dark' ? 'light' : 'dark', true);
+    });
+  }
+
+  /* ══════════════════════════════════════════════════════════════════
+     14 手机号选择（2026-12-15 加，师命）
+     规则来源：
+       · 共享页「手机号数字五行规则引擎」参考实现（phone_wuxing_rule_engine.py）：
+         L2 三张字典 + 生克矩阵 + 判定优先级（硬忌 > 取象覆盖 > 明示宜忌 > 生克兜底）。
+       · 《手机号选择 卢先生奇门遁甲数字算法》手稿照片：
+         前五位金木水火土位序、后六位六亲位（倒序）0 / 2 具体含义、五行留口 / 死门。
+     属民俗数字象征，无科学依据；不写 localStorage、不上传。
+     ══════════════════════════════════════════════════════════════════ */
+  var PH_DEMO = '13978264156';   /* 随机编造的示例号码，非真实机主 */
+  var PH_ELEMENT = { 0: null, 1: '金', 2: '金', 3: '火', 4: '木', 5: '木', 6: '水', 7: '土', 8: '土', 9: '水' };
+  var PH_IMAGE = { 0: '空/破', 1: '肺·大肠(金)', 2: '忌神', 3: '心(火)', 4: '肝(木)', 5: '胆(木)', 6: '肾·水', 7: '胃·财', 8: '材', 9: '才·半水' };
+  var PH_POS5_EL = ['金', '木', '水', '火', '土'];
+  var PH_POS5_BEST = { 0: [1], 1: [7, 8, 9], 2: [1, 2, 6, 9], 3: [3, 4, 5], 4: [7, 8, 9] };
+  var PH_POS5_TABOO = { 2: [3, 7, 8, 9] };
+  var PH_SHENG = { '木': '火', '火': '土', '土': '金', '金': '水', '水': '木' };
+  var PH_KE = { '木': '土', '土': '水', '水': '火', '火': '金', '金': '木' };
+  var PH_REL6 = ['新朋友', '老朋友', '自己', '夫妻/上司', '医院/法院', '宏观/事业'];
+  var PH_REL6_NOTE = {
+    0: { '0': '新朋友变动', '2': '行为方式克新朋友' },
+    1: { '0': '老朋友变动', '2': '跟人做事克老朋友（钩子，把朋友带沟里）' },
+    2: { '0': '自己变动，不伤害别人', '2': '克自己（手稿：记得把手机里倒数第三位是 2 的全删光）' },
+    3: { '0': '配偶离异（被动方）', '2': '自己的行为和意识会把配偶克成离婚状态（主动方）' },
+    4: { '0': '亲密关系中的对方进医院或法院', '2': '自己进医院或法院' },
+    5: { '0': '事业永远不落地，赚的项目不会变成钱', '2': '事业上把你也带沟里' }
+  };
+  var PH_PREFIX = {
+    '中国移动': ['134', '135', '136', '137', '138', '139', '147', '148', '150', '151', '152', '157', '158', '159', '172', '178', '182', '183', '184', '187', '188', '195', '197', '198'],
+    '中国联通': ['130', '131', '132', '145', '146', '155', '156', '166', '175', '176', '185', '186', '196'],
+    '中国电信': ['133', '149', '153', '173', '177', '180', '181', '189', '190', '191', '193', '199'],
+    '中国广电': ['192']
+  };
+  var PH_EL_CLS = { '金': 'ph-el-jin', '木': 'ph-el-mu', '水': 'ph-el-shui', '火': 'ph-el-huo', '土': 'ph-el-tu' };
+
+  function phCarrier(phone) {
+    var p3 = phone.slice(0, 3);
+    for (var k in PH_PREFIX) if (PH_PREFIX[k].indexOf(p3) >= 0) return k;
+    return '未知号段';
+  }
+  function phElCls(el) { return (el && PH_EL_CLS[el]) ? PH_EL_CLS[el] : ''; }
+  function phRel(d, p) {
+    if (d == null) return '忌';
+    if (d === p) return '本位·吉';
+    if (PH_SHENG[d] === p) return '我(数)生位·吉';
+    if (PH_SHENG[p] === d) return '位生我(数)·泄';
+    if (PH_KE[p] === d) return '位克我(数)·偏弱';
+    if (PH_KE[d] === p) return '我(数)克位·受克(凶)';
+    return '平';
+  }
+  function phJudgePos5(idx, digit) {
+    var d = PH_ELEMENT[digit], img = PH_IMAGE[digit];
+    if (digit === 0 || digit === 2) return { level: '凶', why: '前五位忌 0 / 2（破）', el: d };
+    if ((digit === 7 || digit === 8 || digit === 9) && (idx === 1 || idx === 4)) return { level: '吉', why: img + ' · 财才材（取象覆盖生克）', el: d };
+    if (PH_POS5_BEST[idx].indexOf(digit) >= 0) return { level: '吉', why: img + ' · 宜', el: d };
+    if (PH_POS5_TABOO[idx] && PH_POS5_TABOO[idx].indexOf(digit) >= 0) return { level: '凶', why: img + ' · 明忌', el: d };
+    var rel = phRel(d, PH_POS5_EL[idx]);
+    var lv = '平/需留意';
+    if (rel.indexOf('吉') >= 0) lv = '吉';
+    else if (rel.indexOf('凶') >= 0) lv = '凶';
+    else if (rel.indexOf('偏弱') >= 0) lv = '偏弱';
+    return { level: lv, why: rel, el: d };
+  }
+  function phJudgeRel6(idx, digit) {
+    var img = PH_IMAGE[digit], who = PH_REL6[idx];
+    if (digit === 0 || digit === 2) {
+      var note = (PH_REL6_NOTE[idx] && PH_REL6_NOTE[idx][String(digit)]) || '';
+      return { level: '红灯', why: who + '位忌 0 / 2' + (note ? '（手稿：' + note + '）' : ''), el: PH_ELEMENT[digit] };
+    }
+    if (digit >= 7) return { level: '吉', why: who + '位 ' + img, el: PH_ELEMENT[digit] };
+    return { level: '平', why: who + '位 ' + img, el: PH_ELEMENT[digit] };
+  }
+  function phAnalyze(phone) {
+    var pos5 = [], rel6 = [], i, d, j, r;
+    for (i = 0; i < 5; i++) {
+      d = +phone.charAt(i);
+      r = phJudgePos5(i, d);
+      pos5.push({ idx: i, pos: i + 1, el: PH_POS5_EL[i], digit: d, digEl: r.el, level: r.level, why: r.why });
+    }
+    for (j = 0; j < 6; j++) {
+      d = +phone.charAt(10 - j);
+      r = phJudgeRel6(j, d);
+      rel6.push({ idx: j, who: PH_REL6[j], pos: 11 - j, digit: d, digEl: r.el, level: r.level, why: r.why });
+    }
+    var els = [], seen = {};
+    pos5.forEach(function (x) { if (x.digEl && !seen[x.digEl]) { seen[x.digEl] = 1; els.push(x.digEl); } });
+    var missing = PH_POS5_EL.filter(function (e) { return !seen[e]; });
+    var dead = els.length <= 1;
+    var cnt5 = { '吉': 0, '平/需留意': 0, '偏弱': 0, '凶': 0 };
+    pos5.forEach(function (x) { cnt5[x.level] = (cnt5[x.level] || 0) + 1; });
+    var red = 0, good6 = 0, flat6 = 0;
+    rel6.forEach(function (x) { if (x.level === '红灯') red++; else if (x.level === '吉') good6++; else flat6++; });
+    var hits = [];
+    rel6.forEach(function (x) {
+      if ((x.idx === 2 && x.digit === 2) || (x.idx === 5 && x.digit === 2) || (x.idx === 3 && x.digit === 0)) hits.push(x);
+    });
+    return { phone: phone, carrier: phCarrier(phone), pos5: pos5, rel6: rel6, els: els, missing: missing, dead: dead, cnt5: cnt5, red: red, good6: good6, flat6: flat6, hits: hits };
+  }
+  function phTag(level) {
+    var cls = 'n';
+    if (level === '吉') cls = 'g';
+    else if (level === '凶' || level === '红灯') cls = 'r';
+    else if (level === '偏弱' || level === '平/需留意') cls = 'm';
+    return '<span class="ph-tag ' + cls + '">' + esc(level) + '</span>';
+  }
+  function phFmt(p) { return p.replace(/(\d{3})(\d{4})(\d{4})/, '$1 $2 $3'); }
+  function renderPhone() {
+    var out = $('phOut'); if (!out) return;
+    var phone = ($('phInput').value || '').replace(/\D/g, '');
+    if (phone.length !== 11) {
+      out.innerHTML = '<div class="empty">请输入 11 位手机号（当前有效数字 ' + phone.length + ' 位）。示例：' + phFmt(PH_DEMO) + '</div>';
+      return;
+    }
+    var r = phAnalyze(phone);
+    var h = '<div class="ph-head"><span class="ph-num">' + phFmt(phone) + '</span>' +
+      '<span class="ph-badge">号段：' + esc(r.carrier) + '</span></div>';
+    h += '<div class="ph-badges">' +
+      '<span class="ph-badge ' + (r.red ? 'red' : 'good') + '">后六位 红灯 ' + r.red + ' 个</span>' +
+      '<span class="ph-badge ' + (r.cnt5['凶'] ? 'red' : 'good') + '">前五位 吉 ' + r.cnt5['吉'] + ' · 凶 ' + r.cnt5['凶'] + '</span>' +
+      '<span class="ph-badge ' + (r.dead ? 'red' : '') + '">五行留口 ' + r.els.length + ' 种' + (r.dead ? '（死门）' : '') + '</span>' +
+      '</div>';
+    h += '<div class="ph-sec-t">前五位 · 金木水火土位（左 → 右）</div>';
+    r.pos5.forEach(function (x) {
+      h += '<div class="ph-row">' +
+        '<div class="ph-pos"><b>第' + x.pos + '位</b>' + x.el + '位</div>' +
+        '<div class="ph-dig ' + phElCls(x.digEl) + '">' + x.digit + '</div>' +
+        '<div class="ph-mid"><div>' + x.digit + '（' + (x.digEl || '无五行') + ' · ' + esc(PH_IMAGE[x.digit]) + '）' + phTag(x.level) + '</div>' +
+        '<div class="ph-why">' + esc(x.why) + '</div></div></div>';
+    });
+    h += '<div class="ph-sec-t">后六位 · 六亲位（从右往左倒序）</div>';
+    r.rel6.forEach(function (x) {
+      h += '<div class="ph-row">' +
+        '<div class="ph-pos"><b>倒' + (x.idx + 1) + ' · ' + x.who + '</b>第' + x.pos + '位</div>' +
+        '<div class="ph-dig ' + phElCls(x.digEl) + '">' + x.digit + '</div>' +
+        '<div class="ph-mid"><div>' + x.digit + '（' + (x.digEl || '无五行') + ' · ' + esc(PH_IMAGE[x.digit]) + '）' + phTag(x.level) + '</div>' +
+        '<div class="ph-why">' + esc(x.why) + '</div></div></div>';
+    });
+    h += '<div class="ph-sec-t">五行留口 / 死门（前五位）</div>';
+    h += '<div class="ph-quote">前五位出现五行：<b>' + (r.els.length ? r.els.map(esc).join('、') : '无') + '</b>' +
+      (r.missing.length ? '；未出现：<b>' + r.missing.map(esc).join('、') + '</b>' : '；五行齐备') + '。' +
+      (r.dead ? '<b>五行同一行 → 手稿称「死门」</b>：五行不留口，进也进不去、出也出不来。' :
+        '按手稿「前五位五行留一个口，五行不留口的是死门」：本号码五行有变化，<b>有留口</b>（本页以去重五行数 ≥ 2 作规则化提示）。') + '</div>';
+    h += '<div class="ph-sec-t">手稿提醒（事业 / 合作）</div>';
+    if (r.hits.length) {
+      h += '<div class="note warn">本号码命中手稿避忌：' + r.hits.map(function (x) {
+        return '<b>倒' + (x.idx + 1) + ' ' + esc(x.who) + '＝' + x.digit + '</b>';
+      }).join('、') + '。手稿原话：做事业，不要和倒数第六位的 2、倒数第三位的 2、倒数第四位 0 的人合作，也不要做他领导；倒数第三位是 2 的「全删光」。</div>';
+    } else {
+      h += '<div class="note blue">未命中手稿三项避忌（倒 6＝2、倒 3＝2、倒 4＝0）。手稿原话：做事业，不要和倒数第六位的 2、倒数第三位的 2、倒数第四位 0 的人合作，也不要做他领导。</div>';
+    }
+    h += '<p class="hint">结论仅按规则表逐位推出，属民俗数字象征，无科学依据；不构成任何决策依据。</p>';
+    out.innerHTML = h;
+  }
+  function renderPhoneDict() {
+    var rows = '';
+    for (var d = 0; d <= 9; d++) {
+      rows += '<tr><td>' + d + '</td><td>' + (PH_ELEMENT[d] || '—（忌神 / 空破）') + '</td><td>' + esc(PH_IMAGE[d]) + '</td></tr>';
+    }
+    $('phDict').innerHTML = '<table><thead><tr><th>数字</th><th>五行</th><th>取象（脏腑 / 财才材）</th></tr></thead><tbody>' + rows + '</tbody></table>';
+    var p5 = '';
+    for (var i = 0; i < 5; i++) {
+      p5 += '<tr><td>第' + (i + 1) + '位</td><td>' + PH_POS5_EL[i] + '</td><td>' + ((PH_POS5_BEST[i] || []).join(' / ') || '—') + '</td><td>' + ((PH_POS5_TABOO[i] || []).join(' / ') || '—') + '</td></tr>';
+    }
+    p5 += '<tr><td>全局</td><td>—</td><td>—</td><td>0 / 2（硬忌）</td></tr>';
+    $('phPos5Table').innerHTML = '<table><thead><tr><th>位</th><th>五行位</th><th>明示宜</th><th>明示忌</th></tr></thead><tbody>' + p5 + '</tbody></table>';
+    var p6 = '';
+    for (var j = 0; j < 6; j++) {
+      p6 += '<tr><td>倒' + (j + 1) + '（第' + (11 - j) + '位）</td><td>' + esc(PH_REL6[j]) + '</td><td>' + esc(PH_REL6_NOTE[j]['0']) + '</td><td>' + esc(PH_REL6_NOTE[j]['2']) + '</td></tr>';
+    }
+    $('phRel6Table').innerHTML = '<table><thead><tr><th>倒序位</th><th>六亲位</th><th>0 的含义</th><th>2 的含义</th></tr></thead><tbody>' + p6 + '</tbody></table>';
+  }
+  function initPhone() {
+    renderPhoneDict();
+    $('btnPhone').addEventListener('click', renderPhone);
+    $('btnPhoneDemo').addEventListener('click', function () {
+      $('phInput').value = PH_DEMO;
+      renderPhone();
+    });
+    $('phInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') renderPhone(); });
+    $('phInput').addEventListener('input', function () {
+      var v = (this.value || '').replace(/\D/g, '');
+      if (v.length === 11) renderPhone();
+    });
+  }
+
   /* ══════════ 启动 ══════════ */
   function init() {
     M.lunarInit(window.__LUNAR__);
     histSortRead();          /* 排序偏好要在第一次 renderHist 之前读回来 */
+    initTheme();
     buildTabs();
     fillCities();
+    initTianshi();
+    initPhone();
     $('fDay').value = todayISO();
     $('fDay').setAttribute('max', '2101-12-31');
     bind();
