@@ -118,6 +118,11 @@ h1.brand-t{font-family:var(--serif);font-size:30px;font-weight:700;letter-spacin
 .sb-struct u{text-decoration:none;color:var(--ink3);font-size:11px}
 .sb-none{font-size:12px;color:var(--warn);margin-top:6px;line-height:1.6}
 .sb-card{border:1px solid var(--line2);border-radius:8px;padding:11px 13px;background:#fff}
+.p12-line{margin-top:8px;font-size:12px;color:var(--ink2);line-height:1.6}
+.p12-line .u{color:var(--ink3)}
+.p12-num{font-family:var(--mono);font-size:22px;color:var(--accent);vertical-align:-2px}
+.p12-num.over{color:var(--warn)}
+.p12-res{margin-top:3px;font-size:14px;font-weight:600;color:var(--ink);line-height:1.55}
 .sb-tool{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
 .sb-tool label{display:block;font-size:12.5px;color:var(--ink3);margin-bottom:6px}
 .sb-tool input{width:100%;max-width:420px;font-family:var(--mono);font-size:13.5px;
@@ -405,25 +410,22 @@ tr.sumrow td{background:#faf7f0;font-weight:600}
    不搬别人的卦位方位名 —— 慈海只定义「数字→脏腑」，没定义卦位。
    底色只编码「这个数字的脏腑五行」，不编码在不在格 —— 那由数字深浅、角标表达。
    1/2 金白 · 3 火红 · 4/5 木绿 · 6/0 水紫 · 7/8/9 土黄。 */
-/* 3× 放大后逻辑视口只有约 640px，两副盘并排会把格子撑出视口（阴格第三列被裁）。
-   改单列堆叠：每格宽度 ≈ 190 逻辑，数字/格 比例与原版一致，只是整体放大 3 倍。 */
-.plates{display:grid;grid-template-columns:1fr;gap:14px;margin-top:16px}
-/* 子时 4 格（当天阳/阴 + 调整阳/阴）：2×2 一屏看全，字号适度收一档但仍在原版之上。
-   逻辑宽 640 下每副约 300、每格约 92，数字 17px 放得下。手机竖屏回单列。 */
-.plates.four{grid-template-columns:1fr 1fr;gap:10px}
-.plates.four .plate{padding:9px 9px 7px}
-.plates.four .plate-hd{gap:6px;margin-bottom:7px}
-.plates.four .plate-hd .t{font-size:12px}
-.plates.four .plate-hd .g{font-size:10px;letter-spacing:0}
-.plates.four .plate-hd .when{font-size:9px}
-.plates.four .pgrid{gap:4px}
-.plates.four .pcell{border-radius:6px}
-.plates.four .pcell .n{font-size:17px}
-.plates.four .pcell .o{font-size:8.5px;margin-top:2px}
-.plates.four .pcell .mk{font-size:8px}
-.plates.four .pfoot{font-size:9px;line-height:1.45;margin-top:7px}
-.plates.four .plate-group{font-size:11px;line-height:1.5;padding-bottom:4px}
-@media (max-width:600px){ .plates.four{grid-template-columns:1fr} }
+/* 老师 12-15：阳格九宫·当天 与 阴格九宫·当天 并排；子时 4 格 = 2×2 两排。
+   逻辑宽 640 下每副约 300、每格约 92：字号收一档但仍在原版之上（改倍数只动 --zoom）。 */
+.plates{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.plates .plate{padding:9px 9px 7px}
+.plates .plate-hd{gap:6px;margin-bottom:7px}
+.plates .plate-hd .t{font-size:12px}
+.plates .plate-hd .g{font-size:10px;letter-spacing:0}
+.plates .plate-hd .when{font-size:9px}
+.plates .pgrid{gap:4px}
+.plates .pcell{border-radius:6px}
+.plates .pcell .n{font-size:17px}
+.plates .pcell .o{font-size:8.5px;margin-top:2px}
+.plates .pcell .mk{font-size:8px}
+.plates .pfoot{font-size:9px;line-height:1.45;margin-top:7px}
+.plates .plate-group{font-size:11px;line-height:1.5;padding-bottom:4px}
+@media (max-width:600px){ .plates{grid-template-columns:1fr} }
 .plate{border:1px solid var(--line);border-radius:var(--radius);background:#fff;padding:12px 12px 10px}
 .plate-hd{display:flex;align-items:baseline;gap:9px;margin-bottom:9px;flex-wrap:wrap}
 .plate-hd .t{font-family:var(--serif);font-weight:700;font-size:14.5px;color:#6b5ce7}
@@ -451,7 +453,6 @@ tr.sumrow td{background:#faf7f0;font-weight:600}
 .pcell .mk-po{bottom:4px;left:5px;color:#e04b43}
 .pcell .mk-miss{bottom:4px;right:5px;color:#7a7a7a}
 .pfoot{font-size:11px;color:var(--ink3);margin-top:9px;line-height:1.55}
-@media (max-width:760px){ .plates{grid-template-columns:1fr} }
 @media print{ .pcell{break-inside:avoid} .plate{break-inside:avoid} }
 .plate-bar{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
 .plate-bar .hint{font-size:11.5px;color:var(--ink3)}
@@ -871,15 +872,41 @@ tr.sumrow td{background:#faf7f0;font-weight:600}
       </div>
     </section>
 
-    <!-- ============ 11 历史档案 · 生辰参数数据表 ============ -->
+    <!-- ============ 11 十二宫定位 ============ -->
     <section class="tab" id="tab-11">
       <div class="card">
-        <h3><span class="n">11</span>查询记录 · 生辰参数数据表 <span class="tag">自动保存</span></h3>
+        <h3><span class="n">11.1</span>十二宫定位 · 阴阳格各落哪一宫</h3>
+        <p class="sub">
+          <b>十二宫</b>是卢先生体系的编号层（1–12 宫，与企业制度整合台同一套编号与天赋名）；
+          与九宫格 1–9 的数字层不是同一套编号，不混用。本节只回答一件事：
+          <b>这张命盘的阳格 / 阴格，按 12 进制主魂基位分别落在第几宫</b>，不画宫位图。
+        </p>
+        <div class="note blue">
+          <b>判宫规则（与 10.2「主魂基位」同一套算法，固定按 12 进制）</b><br>
+          ① 取格串：阳格用公历生日排盘，阴格用农历日期跑同一套阳格算法；把格串拆成「辅魂 + 结构层 + 末位 + 追加」。<br>
+          ② <b>合计</b> = 结构层第一段（生日各位数字之和）；<b>定位值 = <code>ds(合计)</code></b> —— 只折一级、不折到底，故可落 1–12 ⇒ 这个数就是<b>宫号</b>。<br>
+          ③ 注意：宫号<b>不是</b>阳格末位（源码里那个「主魂」），也<b>不是</b>折到底的 10 进制数根 <code>rds(合计)</code>（只到 9）。<br>
+          ④ 本节固定用 12 进制判宫，与 10.2 的 10 / 12 进制切换按钮无关。
+        </div>
+        <div id="palace12-body"></div>
+      </div>
+      <div class="card">
+        <h3><span class="n">11.2</span>十二宫名录（天赋对照）</h3>
+        <p class="sub">宫号 1–12 的宫位天赋，与企业制度整合台同一套编号；此处只列名录，不画宫位图。</p>
+        <div class="tw"><table><thead><tr><th>宫号</th><th>宫位天赋</th></tr></thead>
+          <tbody id="palace12-dict"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- ============ 12 历史档案 · 生辰参数数据表 ============ -->
+    <section class="tab" id="tab-12">
+      <div class="card">
+        <h3><span class="n">12</span>查询记录 · 生辰参数数据表 <span class="tag">自动保存</span></h3>
         <p class="sub">
           每次完成一次解读（点「开始解读」、回车或改动生辰参数）后，<b>7 项生辰参数与结果摘要自动存入本表</b>。
           <b>去重口径固定「仅名单」：同名只留最新一条</b>（全表查重，不只是跟最近一条比），合并后累加查询次数；
           开机、每次查询、导入 JSON 时都会自动跑一遍，历史遗留的重复名单一并清掉。
-          点「载入」把参数调回上方表单，重新算出完整 11 页结果。
+          点「载入」把参数调回上方表单，重新算出完整 12 页结果。
         </p>
         <div class="hist-bar">
           <span class="count" id="histCount">—</span>
@@ -6407,7 +6434,7 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
     ['命盘概要', '0'], ['详细解读', '1'], ['跌落路径', '2'], ['命理报告', '3'],
     ['中医建议', '4'], ['食疗动功', '5'], ['时空行运', '6'], ['阴阳周期', '7'],
     ['灵魂图腾库', '8'], ['频率·稀有度', '9'], ['算法与校验', '10'],
-    ['历史档案', '11']
+    ['十二宫定位', '11'], ['历史档案', '12']
   ];
 
   var SHICHEN_ALL = ['子时', '丑时', '寅时', '卯时', '辰时', '巳时', '午时', '未时',
@@ -6486,7 +6513,7 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
     for (var k = 0; k < btns.length; k++) btns[k].classList.toggle('on', +btns[k].getAttribute('data-tab') === i);
     var secs = document.querySelectorAll('#views section.tab');
     for (var j = 0; j < secs.length; j++) secs[j].classList.toggle('on', secs[j].id === 'tab-' + i);
-    if (i === 11) renderHist();
+    if (i === 12) renderHist();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -6699,7 +6726,7 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
     if (!res.merged) return 0;
     state.histOk = histWrite(res.records);
     state.histMerged = res.merged;
-    if (!silent && state.tab === 11) renderHist();
+    if (!silent && state.tab === 12) renderHist();
     return res.merged;
   }
   function histSummary(r) {
@@ -6738,7 +6765,7 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
     var res = histDedup(a, mode);
     if (res.records.length > HIST_MAX) { res.records.length = HIST_MAX; state.histTrimmed = true; }
     state.histOk = histWrite(res.records);
-    if (state.tab === 11) renderHist();
+    if (state.tab === 12) renderHist();
   }
 
   function renderHist() {
@@ -6798,7 +6825,7 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
     }).join('');
   }
 
-  /* 载入 = 把生辰参数调回表单并重新算出 11 页结果；不新增记录 */
+  /* 载入 = 把生辰参数调回表单并重新算出 12 页结果；不新增记录 */
   function histLoad(id) {
     var rec = histRead().filter(function (r) { return r.id === id; })[0];
     if (!rec) return;
@@ -7013,7 +7040,7 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
     state.md.tm = M.REPORTS.ni(opt);
     state.md.sl = M.REPORTS.shiliao(opt);
 
-    renderQ(); renderRd(); renderFp(); renderReports(); renderEx(); renderCy(); renderRarity(); renderAl();
+    renderQ(); renderRd(); renderFp(); renderReports(); renderEx(); renderCy(); renderRarity(); renderAl(); renderPalace12();
 
     $('paramTail').innerHTML = '<span class="tag ok">已计算</span> ' +
       esc(f.birth) + ' ' + esc(f.shichen) + ' · ' + (f.gender === 'male' ? '男' : '女') +
@@ -8683,6 +8710,70 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
     renderSbOut();
   }
 
+  /* ══════════ 11 · 十二宫定位（阴阳格各落哪一宫） ══════════
+     十二宫＝卢先生体系 12 进制编号层 1–12。判宫值 = 12 进制主魂基位 = ds(合计)
+     （只折一级，与 10.2「主魂基位」同源，与 10 进制切换无关）。
+     不画宫位盘；子时有 4 个格（当天阳/阴 + 调整阳/阴），逐格判宫。 */
+  var PALACE12_NAME = {
+    1: '金刚手·疗愈者', 2: '服务官', 3: '大心神', 4: '独裁者·高效执行',
+    5: '中正官', 6: '法官·千里耳', 7: '仓禀官·承载', 8: '统帅·管理显化',
+    9: '天使·通松果体', 10: '道·转化直觉', 11: '情感指令', 12: '量子共振'
+  };
+
+  function renderPalace12() {
+    var host = $('palace12-body');
+    var dict = $('palace12-dict');
+    if (dict) {
+      var dr = '';
+      for (var k = 1; k <= 12; k++) {
+        dr += '<tr><td class="num">第 ' + k + ' 宫</td><td>' + esc(PALACE12_NAME[k] || '—') + '</td></tr>';
+      }
+      dict.innerHTML = dr;
+    }
+    if (!host) return;
+    if (!state.res) {
+      host.innerHTML = '<p class="hint">先排一次盘，这里会显示阳格 / 阴格各落十二宫的第几宫。</p>';
+      return;
+    }
+    var r = state.res, a = r.a || {}, b = r.b || {};
+    var cells = [];
+    cells.push({ label: '阳格 · 当天', grid: r.yang, st: structOfParts(a) || parseGridStruct(r.yang), yang: true });
+    cells.push({ label: '阴格 · 当天', grid: r.yin, st: parseGridStruct(r.yin), yang: false });
+    if (r.isZishi) {
+      cells.push({ label: '阳格 · 子时调整', grid: r.yang1, st: structOfParts(b) || parseGridStruct(r.yang1), yang: true });
+      cells.push({ label: '阴格 · 子时调整', grid: r.yin1, st: parseGridStruct(r.yin1), yang: false });
+    }
+
+    function cell(c) {
+      var st = c.st;
+      var head = '<div class="t">' + esc(c.label) + '　<span style="font-family:var(--mono);letter-spacing:0">' +
+        esc(c.grid || '—') + '</span></div>';
+      if (!st) {
+        return '<div class="sb-cell">' + head +
+          '<div class="sb-none">这串反解不出结构层，无法判宫。</div></div>';
+      }
+      var bs = baseOfStruct(st);
+      var n = bs.b12, over = n > 12, ok = !over && n >= 1;
+      var tot = st.chain.length ? st.chain[0] : st.main;
+      return '<div class="sb-cell' + (ok ? ' hit' : '') + '">' + head +
+        sbStructHTML(st, bs, !c.yang) +
+        '<div class="p12-line"><span class="u">合计 ' + esc(String(tot)) + ' → ds(合计) = </span>' +
+          (over ? '<b class="p12-num over">' + n + '</b>' : '<b class="p12-num">' + n + '</b>') + '</div>' +
+        (ok
+          ? '<div class="p12-res">落 <b>第 ' + n + ' 宫</b> · 天赋「' + esc(PALACE12_NAME[n] || '—') + '」</div>'
+          : '<div class="sb-none">ds(合计) = ' + n + ' 越出 1–12（年份 &gt; ' + SOULBASE_MAXYEAR + ' 才会出现），无法判宫。</div>') +
+        '</div>';
+    }
+
+    var head2 = r.isZishi
+      ? '<div class="note blue" style="margin:0 0 10px">子时共 <b>4 个格</b>：当天阳格 / 当天阴格 + 子时调整阳格 / 子时调整阴格（调整日期 ' +
+        esc(r.adjDate || '—') + '）。四格各自判宫。</div>'
+      : '<div class="note" style="margin:0 0 10px">本盘不是子时，只有 <b>2 个格</b>（当天阳格 / 当天阴格）；子时会有 4 个格（再加调整阳格 / 调整阴格）。</div>';
+    host.innerHTML = head2 + '<div class="sb-grid">' + cells.map(cell).join('') + '</div>' +
+      '<p class="hint" style="margin-top:10px">判宫值固定用 <b>12 进制（不折叠）</b>：<code>ds(合计)</code> 只折一级、不再折到一位，故可落 10 / 11 / 12 宫；' +
+      '与 10.2 的 10 / 12 进制切换按钮无关。10 进制数根 <code>rds(合计)</code> 只到 9，不用于判十二宫。</p>';
+  }
+
   /* ══════════ 10 算法与校验 ══════════ */
   function renderAl() {
     var r = state.res, f = state.f, a = r.a;
@@ -8799,7 +8890,7 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
      为什么要自己画 SVG：本页是【零外链单文件】（build.py 体检会拦「外链协议前缀」和「外部脚本引用」），
      引不进 html-to-image / dom-to-image 那类库。所以走「手写 SVG → Image → canvas → PNG」，
      全程零依赖，且矢量重绘天然比截图清晰（这里按 2× 输出）。
-     只导出"命盘"这一块，不做整页长图：整页含 12 个标签页，导出来没人看。 */
+     只导出"命盘"这一块，不做整页长图：整页含 13 个标签页，导出来没人看。 */
   function svgEsc(v) {
     return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;')
       .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -9194,6 +9285,9 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
     run();
     histAutoDedup(true);      /* 开机自动清掉历史遗留的重复名单（默认按名单） */
     renderHist();
+    /* 开机必须落到「命盘概要」：section.tab 默认 display:none，只有 switchTab 会挂 .on。
+       原 init 漏了这一步 ⇒ 首次打开除页头外全空白（2026-12-15 修，补回 switchTab(0)）。 */
+    switchTab(0);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
