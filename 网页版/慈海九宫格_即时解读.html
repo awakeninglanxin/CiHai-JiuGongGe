@@ -698,8 +698,8 @@ html[data-theme="dark"] .ph-el-tu{color:#c9a95e}
     <p class="lead">
       输入阳历生日与时辰，即时算出<strong>阳格 / 阴格 / 阳缺 / 阴缺 / 半补</strong>，并给出组合解读、跌落路径与数字格谱系归属、
       综合命理报告、倪海厦六经辨证建议、食疗动功方案、行运共振与阴阳格周期。
-      全部算法由 <code>核心引擎/nine_palace_core_v5.py</code> 与 <code>查询工具/</code> 移植而来，
-      农历走 1900–2101 全表（73,779 天与 <code>lunarcalendar</code> 零差异）。
+      默认算法为慈海 <code>核心引擎/nine_palace_core_v5.py</code> 与 <code>查询工具/</code> 的移植；2026-12-15 起可在「底层算法」切换为 <b>时历 APK</b> 的 <code>jggCompute</code>（双轨对照），
+      农历仍统一走 1900–2101 全表（73,779 天与 <code>lunarcalendar</code> 零差异）。
     </p>
   </header>
 
@@ -764,13 +764,21 @@ html[data-theme="dark"] .ph-el-tu{color:#c9a95e}
           <option value="v5">核心引擎 v5：前子时→前一天 / 后子时→后一天</option>
         </select>
       </div>
+      <div class="fld">
+        <label for="fAlgo">底层算法（阳/阴格）</label>
+        <select id="fAlgo">
+          <option value="cihai" selected>慈海 v5：nine_palace_core_v5.py 原版</option>
+          <option value="apk">时历 APK：jggCompute（九宫格）</option>
+        </select>
+      </div>
       <div class="fld" style="flex-direction:row;gap:8px;align-items:flex-end">
         <button class="btn" id="btnRun" type="button">开始解读</button>
         <button class="btn ghost" id="btnDemo" type="button">示例</button>
       </div>
     </div>
     <p class="hint" id="paramHint">
-      生日范围 1900–2101。填「钟点 + 出生地」会按经纬度换算真太阳时，并在下方提示实际时辰是否跨档；只填时辰则直接按该时辰计算。
+      生日范围 1900–2101。填「钟点 + 出生地」会按经纬度换算真太阳时，并在下方提示实际时辰是否跨档；只填时辰则直接按该时辰计算。<br>
+      「底层算法」可选 <b>慈海 v5</b>（nine_palace_core_v5.py 原版）或 <b>时历 APK</b>（jggCompute 移植）：命盘、行运、十二宫、月历、三份报告全部跟随切换；选择会记在本机 localStorage（键 <code>ch_algo</code>）。两者逐日差异与证据见 文档说明/九宫格双算法推敲分析_20261215.html。
     </p>
   </div>
 
@@ -1311,8 +1319,60 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
     return up;
   }
 
+  /* ---------- 九宫格底层算法切换（2026-12-15 加） ----------
+     'cihai' = 慈海 nine_palace_core_v5.py 原版（默认）
+     'apk'   = 时历·九宫格 APK assets/index.html 的 jggCompute 逐行移植
+     切换后 yangCalc / yinCalc / calc 全部按所选算法出格；农历表仍用本页同一张
+     （APK 自带 lunar_lib.js 有 4 段 30 天闰月误差，不随它走）。 */
+  var ALGO = 'cihai';
+  function setAlgo(a) { ALGO = (a === 'apk') ? 'apk' : 'cihai'; return ALGO; }
+  function getAlgo() { return ALGO; }
+  function jggDsum(n) {
+    var s = String(n), t = 0;
+    for (var i = 0; i < s.length; i++) t += +s.charAt(i);
+    return t;
+  }
+  function jggReps(s) {
+    var c = {}, out = '';
+    for (var i = 0; i < s.length; i++) { var ch = s.charAt(i); c[ch] = (c[ch] || 0) + 1; }
+    for (var d = 0; d <= 9; d++) { var k = String(d); out += k.repeat(Math.floor((c[k] || 0) / 3)); }
+    return out;
+  }
+  function apkCore(y, m, d) {
+    var ds8 = String(y).padStart(4, '0') + String(m).padStart(2, '0') + String(d).padStart(2, '0');
+    var sy = (+ds8.charAt(0)) + (+ds8.charAt(1)) + (+ds8.charAt(2)) + (+ds8.charAt(3));
+    var sm = (+ds8.charAt(4)) + (+ds8.charAt(5));
+    var sd = (+ds8.charAt(6)) + (+ds8.charAt(7));
+    var total = sy + sm + sd;
+    var root = total; while (root > 9) root = jggDsum(root);
+    var lead = jggReps(ds8);
+    var body, i;
+    if (total <= 10) {
+      body = '' + sy + sm + sd + (total === 10 ? '10' : '');
+    } else {
+      var t = total, arr = [];
+      while (t > 9) { arr.push(String(t)); t = jggDsum(t); }
+      body = arr.join('');
+    }
+    var sec = lead + body;
+    var repsSec = jggReps(sec);
+    var mainStr = String(root) + repsSec;
+    var lucky = sec + mainStr;
+    var po = [];
+    for (i = 0; i < ds8.length; i++) po.push(+ds8.charAt(i));
+    var leadArr = [], extraArr = [];
+    for (i = 0; i < lead.length; i++) leadArr.push(+lead.charAt(i));
+    for (i = 0; i < repsSec.length; i++) extraArr.push(+repsSec.charAt(i));
+    return { grid: lucky, po: po, up: leadArr, route: 'APK', parts: lucky.split(''),
+             main: root, extra: extraArr,
+             apk: { sy: sy, sm: sm, sd: sd, total: total, root: root, lead: lead, body: body,
+                    sec: sec, repsSec: repsSec, mainStr: mainStr,
+                    dsTotal: jggDsum(total) } };
+  }
+
   /* ---------- 阳格 ---------- */
   function yangCalc(y, m, d) {
+    if (ALGO === 'apk') return apkCore(y, m, d);
     var po = digitsOf(y).concat(digitsOf(m, 2)).concat(digitsOf(d, 2));
     var tot = po.reduce(function (a, b) { return a + b; }, 0);
     var up = getUpgraded(po);
@@ -1355,13 +1415,14 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
   /* ---------- 阴格 ---------- */
   function yinCalc(y, m, d) {
     var lu = solar2lunar(y, m, d);
-    if (!lu) return { grid: '0', po: [] };            // Python: except → ('0', [])
+    if (!lu) return { grid: '0', po: [], apk: null };            // Python: except → ('0', [])
     var ly = lu.y, lm = lu.m, ld = lu.d;
     var po = digitsOf(ly).concat(digitsOf(lm, 2)).concat(digitsOf(ld, 2));
-    var g = yangCalc(ly, lm, ld).grid;
+    var yc = yangCalc(ly, lm, ld);
+    var g = yc.grid;
     /* 注意：原引擎 `leap = lunarcalendar.month < 0` 恒为假（该库 month 恒正），
        故从不为闰月加 '1' 前缀。此处完全对齐，不做「修正」。 */
-    return { grid: g, po: po };
+    return { grid: g, po: po, apk: yc.apk || null };
   }
 
   /* ---------- 缺数 ---------- */
@@ -1429,6 +1490,24 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
       auxNote: auxSoul ? '共' + auxSoul.length + '位辅助能量' : '无辅魂',
       up: up, upNote: upd.length ? upd.join('; ') : '无魄升级为辅魂',
       poCount: po.length, poList: po.slice()
+    };
+  }
+
+  /* ---------- 灵魂详情（时历 APK 口径） ---------- */
+  function apkSoulDetail(yg) {
+    if (!yg || !yg.apk) return {};
+    var a = yg.apk, m = counter(yg.po), upd = [];
+    Array.from(m.keys()).sort(function (x, y) { return x - y; }).forEach(function (num) {
+      var c = m.get(num);
+      if (c >= 3) upd.push(num + '出现' + c + '次→升级为辅魂' + num + '（' + Math.floor(c / 3) + ' 个）');
+    });
+    return {
+      mainSoul: String(a.root),
+      auxSoul: a.sec,
+      auxNote: '共' + a.sec.length + '位（APK：sec = 升魂 ' + (a.lead || '无') + ' + body ' + a.body +
+        '；num_main = ' + a.mainStr + (a.repsSec ? '，含主魂位再升 ' + a.repsSec : '') + '）',
+      up: yg.up, upNote: upd.length ? upd.join('; ') : '无魄升级为辅魂',
+      poCount: yg.po.length, poList: yg.po.slice()
     };
   }
 
@@ -1513,6 +1592,7 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
     function one(yy, mm, dd) {
       var yg = yangCalc(yy, mm, dd);
       var ig = yinCalc(yy, mm, dd);
+      var isApkOne = (yg.route === 'APK');
       return {
         yang: yg.grid, yin: ig.grid,
         yangQue: missingNum(yg.grid, yg.po),
@@ -1520,7 +1600,9 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
         half: halfSup(shichen),
         po: yg.po, up: yg.up, route: yg.route,
         parts: yg.parts, main: yg.main, extra: yg.extra,
-        soulDetail: calcSoulDetail(yg.grid, yg.po, yg.up),
+        algo: isApkOne ? 'apk' : 'cihai',
+        apk: yg.apk || null, apkYin: ig.apk || null,
+        soulDetail: isApkOne ? apkSoulDetail(yg) : calcSoulDetail(yg.grid, yg.po, yg.up),
         yyYang: analyzeGridYinYang(yg.grid),
         yyYin: analyzeGridYinYang(ig.grid),
         lunar: solar2lunar(yy, mm, dd),
@@ -1792,7 +1874,7 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
     missingNum: missingNum, halfSup: halfSup, HALF_MAP: HALF_MAP,
     digitYinYang: digitYinYang, analyzeGridYinYang: analyzeGridYinYang,
     calcSoulDetail: calcSoulDetail, calcLifeCycle: calcLifeCycle, CYCLE_PARAMS: CYCLE_PARAMS,
-    calc: calc, parseDate: parseDate,
+    calc: calc, parseDate: parseDate, setAlgo: setAlgo, getAlgo: getAlgo, apkCore: apkCore, jggReps: jggReps, jggDsum: jggDsum,
     lookupSoulScore: lookupSoulScore, lookupSoulV5: lookupSoulV5,
     getCombo: getCombo, getSingle: getSingle, normZero: normZero, stripLeadingZeros: stripLeadingZeros,
     analyzeYun: analyzeYun, SHICHEN_LIST: SHICHEN_LIST,
@@ -6708,7 +6790,8 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
   var ROUTE_DESC = {
     'A': '路线 A：总数字和 ≥ 10，逐级数根落到主魂（最常见）',
     'B': '路线 B：总数字和 < 10，直接用年月日数根作基座',
-    'MultiSoul': 'MultiSoul：总和 = 10 且有两个以上魄升魂，走多魂特例'
+    'MultiSoul': 'MultiSoul：总和 = 10 且有两个以上魄升魂，走多魂特例',
+    'APK': '时历 APK（jggCompute）：total ≤ 10 直拼年月日数根；total > 10 拼和值链；main = root + jggReps(sec)'
   };
   var TREND_CLS = { '偏阴': 'n', '偏阳': 'y', '平衡': '', '无': '' };
 
@@ -6803,7 +6886,8 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
       gender: $('fGender').value,
       clock: $('fClock').value,
       city: ($('fCity').value || '').trim(),
-      rule: $('fRule').value
+      rule: $('fRule').value,
+      algo: ($('fAlgo') ? $('fAlgo').value : 'cihai')
     };
   }
 
@@ -6811,12 +6895,13 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
   var HIST_KEY = 'cihai9_records_v1';
   var HIST_AUTO_KEY = 'cihai9_autosave_v1';
   var HIST_MAX = 500;
-  var HIST_FIELDS = ['name', 'birth', 'shichen', 'gender', 'clock', 'city', 'rule'];
+  var HIST_FIELDS = ['name', 'birth', 'shichen', 'gender', 'clock', 'city', 'rule', 'algo'];
   var HIST_IDS = {
     name: 'fName', birth: 'fBirth', shichen: 'fShichen', gender: 'fGender',
-    clock: 'fClock', city: 'fCity', rule: 'fRule'
+    clock: 'fClock', city: 'fCity', rule: 'fRule', algo: 'fAlgo'
   };
   var RULE_TXT = { book: '原书', query: '查询工具', v5: '核心引擎 v5' };
+  var ALGO_TXT = { cihai: '慈海 v5', apk: '时历 APK' };
 
   /* ══════════ 表头排序（2026-11-14） ══════════
      老师要求：点清单表头就能按「稀有度 / 灵魂积分 / 姓名首字母」排行。
@@ -7106,6 +7191,7 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
       /* 主时辰下拉已删「子时」泛指项（前/后子时更精确）。旧记录里存的是「子时」时
          映射到「后子时」：引擎对二者按同一口径（−1 天）计算，结果不变，且回填不会落空。 */
       if (k === 'shichen' && v === '子时') v = '后子时';
+      if (k === 'algo' && !v) v = 'cihai';
       el.value = v;
     });
     state.suppressSave = true;
@@ -7134,14 +7220,14 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
   function csvQ(v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }
   function histCsv() {
     var a = histRead();
-    var head = ['查询时间', '姓名', '阳历生日', '时辰', '性别', '出生钟点', '出生地', '子时规则',
+    var head = ['查询时间', '姓名', '阳历生日', '时辰', '性别', '出生钟点', '出生地', '子时规则', '底层算法',
       '阳格', '阴格', '阳缺', '阴缺', '类型', '半补', '灵魂', '灵魂★', '稀有度', '真太阳时', '次数'];
     var rows = [head.map(csvQ).join(',')];
     a.forEach(function (rec) {
       var f = rec.f || {}, s = rec.s || {}, xr = histRarity(s), st = histSoulStar(s);
       rows.push([
         rec.ts, f.name, f.birth, f.shichen, (f.gender === 'female' ? '女' : '男'),
-        f.clock, f.city, (RULE_TXT[f.rule] || f.rule), s.yang, s.yin,
+        f.clock, f.city, (RULE_TXT[f.rule] || f.rule), (ALGO_TXT[f.algo] || f.algo || '慈海 v5'), s.yang, s.yin,
         s.yangQue, s.yinQue, s.type, s.half, s.soul,
         (st == null ? '' : st), (xr ? xr.score.toFixed(1) : ''),
         s.trueSolar, rec.hits || 1
@@ -7291,6 +7377,7 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
       }
     }
 
+    M.setAlgo(f.algo);                     /* 双算法：先切内核，再算（含下方三份报告） */
     var r = M.calc(f.birth, f.shichen, f.gender, f.rule);
     state.res = r;
     /* 四柱八字阴阳五行倾向（2026-11-21 师命替换旧数字→脏腑判法） */
@@ -7302,13 +7389,14 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
     var opt = Object.assign({}, D, {
       name: f.name || '（未填姓名）', birth: f.birth, shichen: f.shichen,
       gender: f.gender, location: f.city || null, now: new Date(), targetDate: null,
-      rule: f.rule
+      rule: f.rule, algo: f.algo
     });
     state.md.rp = M.REPORTS.comprehensive(opt);
     state.md.tm = M.REPORTS.ni(opt);
     state.md.sl = M.REPORTS.shiliao(opt);
 
     renderQ(); renderRd(); renderFp(); renderReports(); renderEx(); renderCy(); renderRarity(); renderAl(); renderPalace12();
+    if (state.tab === 13) { try { renderTianshi(); } catch (eT) { } }
 
     $('paramTail').innerHTML = '<span class="tag ok">已计算</span> ' +
       esc(f.birth) + ' ' + esc(f.shichen) + ' · ' + (f.gender === 'male' ? '男' : '女') +
@@ -7497,7 +7585,8 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
     $('q-caption').innerHTML = esc(f.birth) + ' · ' + esc(f.shichen) + ' · ' +
       (f.gender === 'male' ? '男' : '女') + ' · ' + esc(r.type) + ' · ' + esc(lunarTxt) +
       ' · 半补 <b>' + esc(r.half || '无') + '</b>' +
-      (r.half ? '（' + esc(r.half.split('').map(function (d) { return D.DIGIT_ORGAN[d] || ''; }).join('、')) + '）' : '');
+      (r.half ? '（' + esc(r.half.split('').map(function (d) { return D.DIGIT_ORGAN[d] || ''; }).join('、')) + '）' : '') +
+      ' · 底层算法 <b>' + esc(algoShort(r)) + '</b>';
 
     var html = gridCard('yang', '阳格', r.yang, r.yangQue) + gridCard('yin', '阴格', r.yin, r.yinQue);
     $('q-duo').innerHTML = html;
@@ -7545,6 +7634,7 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
     $('q-struct').innerHTML =
       '<dl class="kv">' +
       '<dt>类型</dt><dd>' + esc(r.type) + '</dd>' +
+      '<dt>底层算法</dt><dd><b>' + esc(algoShort(r)) + '</b></dd>' +
       '<dt>半补</dt><dd>' + esc(r.half || '无（未填时辰或时辰无效）') + '</dd>' +
       '<dt>路线</dt><dd><span class="tag a">' + esc(a.route) + '</span> ' + esc(ROUTE_DESC[a.route] || '') + '</dd>' +
       '<dt>魄（' + (a.po ? a.po.length : 0) + ' 位）</dt><dd><code>' + esc((a.po || []).join('')) + '</code></dd>' +
@@ -7554,9 +7644,11 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
       '<dt>辅魂</dt><dd>' + esc(sd.auxSoul || '无') + ' <span style="color:var(--ink3)">' + esc(sd.auxNote || '') + '</span></dd>' +
       '<dt>升级说明</dt><dd>' + esc(sd.upNote || '') + '</dd>' +
       '</dl>' +
-      '<p class="sub" style="margin:10px 0 0">注：这里的「辅魂」按源码取 <code>阳格[:-1]</code>' +
-      (sd.auxSoul ? '（' + esc(sd.auxSoul) + '）' : '') +
-      '，而「升级说明」里的「升级为辅魂 N」指的是 <b>升魂</b>那批数字 —— 同名不同义，本站照源码原样呈现。</p>';
+      '<p class="sub" style="margin:10px 0 0">注：' + (a.algo === 'apk'
+        ? '时历 APK 口径：辅魂段 sec = 升魂 lead + body；主魂 num_main = root + jggReps(sec)。本页「主魂」列显示 root，九宫盘 ■ 标 root、▲ 标 sec。'
+        : '这里的「辅魂」按源码取 <code>阳格[:-1]</code>' +
+          (sd.auxSoul ? '（' + esc(sd.auxSoul) + '）' : '') +
+          '，而「升级说明」里的「升级为辅魂 N」指的是 <b>升魂</b>那批数字 —— 同名不同义，本站照源码原样呈现。') + '</p>';
 
     /* 灵魂积分（精确 / 剥零推定 / 未收录 三态，不再按前缀猜身份） */
     var sc = M.lookupSoulScore(r.yang, D.SOUL_SCORE_DB);
@@ -8609,8 +8701,9 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
     }
     var x = M.rarity(r.yang, r.yin, F, D.JOINT);
     if (!x) {
-      box.innerHTML = '<p class="hint">阳格 <code>' + esc(r.yang) + '</code> / 阴格 <code>' +
-        esc(r.yin) + '</code> 不在频率库中，无法计算。</p>';
+      box.innerHTML = (r.a && r.a.algo === 'apk')
+        ? '<div class="note blue" style="margin:0">当前底层算法为 <b>时历 APK</b>，而第 9 页的频次表 / 双格组合表（70,127 天）是按 <b>慈海 v5</b> 口径逐日统计的。APK 阳格 <code>' + esc(r.yang) + '</code> / 阴格 <code>' + esc(r.yin) + '</code> 不在 v5 口径频次表内，故本盘不计算稀有度（不是 0 分）。切回「慈海 v5」即可查看。</div>'
+        : '<p class="hint">阳格 <code>' + esc(r.yang) + '</code> / 阴格 <code>' + esc(r.yin) + '</code> 不在频率库中，无法计算。</p>';
       return;
     }
 
@@ -8623,7 +8716,8 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
         '<td class="num"><b>' + S.toFixed(1) + '</b></td></tr>';
     }
 
-    var html = '<div class="rarhead">' +
+    var html = ((r.a && r.a.algo === 'apk') ? '<div class="note warn" style="margin:0 0 12px">当前底层算法为 <b>时历 APK</b>：下方频次与打分取自按 <b>慈海 v5</b> 口径生成的 70,127 天频次表，仅作参考。</div>' : '') +
+      '<div class="rarhead">' +
       '<div class="rarscore"><b>' + x.score.toFixed(1) + '</b><span>稀有度打分 / 100</span></div>' +
       '<div class="rartxt">' +
       '<span class="tag ' + x.band.c + '">' + x.band.t + '</span> ' +
@@ -8734,6 +8828,19 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
   })();
   var SOULBASE_MAXYEAR = 2998;   /* 12 进制 1–12 闭合的年份上限 */
 
+  function algoShort(r) {
+    return (r && r.a && r.a.algo === 'apk') ? '时历 APK（jggCompute）' : '慈海 v5（nine_palace_core_v5）';
+  }
+  /* APK 口径的结构对象：与 parseGridStruct 的返回同形，供 10.2 / 11 共用 */
+  function apkStruct(apk, grid) {
+    if (!apk) return null;
+    return { up: apk.lead || '', chain: [], main: apk.root, extra: '',
+             grid: grid || apk.grid || '', route: 'APK', parsed: true, apk: apk };
+  }
+  function structOfYin(seg) {
+    if (seg && seg.algo === 'apk' && seg.apkYin) return apkStruct(seg.apkYin, seg.yin);
+    return parseGridStruct(seg && seg.yin);
+  }
   /* 反解任意格串。判据三条，缺一即判该解析无效：
      ① 结构层第一段 = 合计，必为两位数（10–65：4 位年份上限 56，5 位上限 65）；
      ② 结构层若还有下一段，必须恰好等于 ds(上一段)；
@@ -8790,6 +8897,7 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
      解析仍走上面唯一的 parseGridStruct —— 全页只有一套拆解逻辑，不搞两套实现打架。 */
   function structOfParts(a) {
     if (!a || a.parts == null) return null;
+    if (a.algo === 'apk' && a.apk) return apkStruct(a.apk, a.yang);
     var g = (Object.prototype.toString.call(a.parts) === '[object Array]') ? a.parts.join('') : String(a.parts);
     var upLen = (a.up || []).length;
     var st = parseGridStruct(g, upLen);
@@ -8810,6 +8918,7 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
 
   function baseOfStruct(st) {
     if (!st) return null;
+    if (st.apk) return { b12: st.apk.dsTotal, b10: st.apk.root, none: false };
     return {
       b12: st.chain.length >= 2 ? st.chain[1] : st.main,
       b10: st.main,
@@ -8819,6 +8928,24 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
 
   function sbStructHTML(st, b, isYin) {
     var seg = [], gap = ' <span style="color:var(--line2)">｜</span> ';
+    if (st.apk) {
+      var ap = st.apk, sa = [];
+      if (ap.lead) sa.push('<i>' + esc(ap.lead) + '</i><u>升魂</u>');
+      if (ap.total <= 10) {
+        sa.push('<i>' + ap.sy + '</i><u>年数根</u>');
+        sa.push('<i>' + ap.sm + '</i><u>月数根</u>');
+        sa.push('<i>' + ap.sd + '</i><u>日数根</u>');
+        if (ap.total === 10) sa.push('<i>10</i><u>合计=10 标记</u>');
+      } else {
+        (String(ap.body).match(/\d{2}/g) || [ap.body]).forEach(function (v, i) {
+          sa.push('<i>' + esc(v) + '</i><u>' + (i === 0 ? '合计' : '和值链') + '</u>');
+        });
+      }
+      sa.push('<i>' + esc(String(ap.root)) + '</i><u>主魂数根</u>');
+      if (ap.repsSec) sa.push('<i>' + esc(ap.repsSec) + '</i><u>主魂位再升</u>');
+      sa.push('<i>' + esc(ap.mainStr) + '</i><u>num_main</u>');
+      return '<div class="sb-struct">' + sa.join(gap) + '</div>';
+    }
     if (st.up) seg.push('<i>' + esc(st.up) + '</i><u>辅魂</u>');
     if (st.chain.length) {
       st.chain.forEach(function (c, i) {
@@ -8868,10 +8995,10 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
     var r = state.res, a = r.a || {}, b = r.b || {};
     var cells = [];
     cells.push(sbCard('阳格 · 当天', structOfParts(a) || parseGridStruct(r.yang), false));
-    cells.push(sbCard('阴格 · 当天', parseGridStruct(r.yin), true));
+    cells.push(sbCard('阴格 · 当天', structOfYin(a) || parseGridStruct(r.yin), true));
     if (r.isZishi) {
       cells.push(sbCard('阳格 · 子时调整', structOfParts(b) || parseGridStruct(r.yang1), false));
-      cells.push(sbCard('阴格 · 子时调整', parseGridStruct(r.yin1), true));
+      cells.push(sbCard('阴格 · 子时调整', structOfYin(b) || parseGridStruct(r.yin1), true));
     }
     host.innerHTML = '<div class="sb-grid">' + cells.join('') + '</div>' +
       '<p class="hint" style="margin-top:10px">高亮框＝当前选中的进制系统。' +
@@ -8892,7 +9019,7 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
       '<div><div class="u" style="font-size:11.5px;color:var(--ink3)">形态</div>' +
       '<div style="font-family:var(--mono);font-size:17px;font-weight:600;color:var(--ink2)">' +
       (st.chain.length ? st.chain.length + ' 段链'
-        : (st.route === 'MultiSoul' ? 'MultiSoul' : '路线 B')) + '</div></div>' +
+        : (st.route === 'MultiSoul' ? 'MultiSoul' : (st.route === 'APK' ? 'APK 结构' : '路线 B'))) + '</div></div>' +
       '</div>' +
       (b.b12 > 12 ? '<div class="sb-none">ds(合计) = ' + b.b12 + ' &gt; 12 ⇒ 越出 12 进制（年份 &gt; ' +
         SOULBASE_MAXYEAR + ' 才会出现）</div>' : '') +
@@ -8904,7 +9031,8 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
     if (!out) return;
     var t = el ? String(el.value || '').trim() : '';
     if (!t) {
-      out.innerHTML = '<p class="hint">输入即算：<code>37101</code> ⇒ 12 进制 10 / 10 进制 1；' +
+      out.innerHTML = '<p class="hint">本工具按慈海 v5 结构（合计 / 数根 / 追加）反解；时历 APK 的成串请看上方排盘结果的结构卡。</p>' +
+        '<p class="hint">输入即算：<code>37101</code> ⇒ 12 进制 10 / 10 进制 1；' +
         '<code>29｜11｜2</code> ⇒ 12 进制 11 / 10 进制 2；<code>1291121</code> ⇒ 12 进制 11（辅魂 1、追加 1 不影响定位）。</p>';
       return;
     }
@@ -9006,10 +9134,10 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
     var r = state.res, a = r.a || {}, b = r.b || {};
     var cells = [];
     cells.push({ label: '阳格 · 当天', grid: r.yang, st: structOfParts(a) || parseGridStruct(r.yang), yang: true });
-    cells.push({ label: '阴格 · 当天', grid: r.yin, st: parseGridStruct(r.yin), yang: false });
+    cells.push({ label: '阴格 · 当天', grid: r.yin, st: structOfYin(a) || parseGridStruct(r.yin), yang: false });
     if (r.isZishi) {
       cells.push({ label: '阳格 · 子时调整', grid: r.yang1, st: structOfParts(b) || parseGridStruct(r.yang1), yang: true });
-      cells.push({ label: '阴格 · 子时调整', grid: r.yin1, st: parseGridStruct(r.yin1), yang: false });
+      cells.push({ label: '阴格 · 子时调整', grid: r.yin1, st: structOfYin(b) || parseGridStruct(r.yin1), yang: false });
     }
 
     function cell(c) {
@@ -9022,7 +9150,7 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
       }
       var bs = baseOfStruct(st);
       var n = bs.b12, over = n > 12, ok = !over && n >= 1;
-      var tot = st.chain.length ? st.chain[0] : st.main;
+      var tot = st.apk ? st.apk.total : (st.chain.length ? st.chain[0] : st.main);
       return '<div class="sb-cell' + (ok ? ' hit' : '') + '">' + head +
         sbStructHTML(st, bs, !c.yang) +
         '<div class="p12-line"><span class="u">合计 ' + esc(String(tot)) + ' → ds(合计) = </span>' +
@@ -9045,12 +9173,20 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
   /* ══════════ 10 算法与校验 ══════════ */
   function renderAl() {
     var r = state.res, f = state.f, a = r.a;
+    var isApk = a.algo === 'apk', apk = a.apk || null;
 
     var digits = a.po.join(' ');
     var tot = a.po.reduce(function (x, y) { return x + y; }, 0);
 
     /* 「成串」直接取引擎实际拼出的 parts（不在此处重算，避免两套实现打架） */
     function stepA4() {
+      if (isApk) {
+        var bTxt = apk.total <= 10
+          ? 'body = sy+sm+sd' + (apk.total === 10 ? '+“10”' : '') + ' = <code>' + esc(apk.body) + '</code>（total ≤ 10 走直拼分支）'
+          : 'body = 和值链 ' + (String(apk.body).match(/\d{2}/g) || []).join(' → ') + ' = <code>' + esc(apk.body) + '</code>（total &gt; 10 走和值链分支）';
+        return 'APK：total = sy+sm+sd = ' + apk.sy + '+' + apk.sm + '+' + apk.sd + ' = <b>' + apk.total +
+          '</b>；root = 反复数根到 ≤ 9 = <b>' + apk.root + '</b>；' + bTxt + '。';
+      }
       if (a.route === 'MultiSoul') {
         return '总和 = 10 且两个以上魄升魂 ⟹ 走 <b>MultiSoul</b> 特例（九位公式成串），末位落数根 ' + a.main + '。';
       }
@@ -9058,6 +9194,12 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
       return '合计 ' + tot + ' 取数根 ⟹ 末位落 <b>' + a.main + '</b>；合计本身 <b>' + tot + '</b> 整块作为「中间值」参与成串。';
     }
     function stepA5() {
+      if (isApk) {
+        return 'APK：lead（升魂）= <code>' + esc(apk.lead || '无') + '</code>；body = <code>' + esc(apk.body) + '</code>；' +
+          'sec = lead+body = <code>' + esc(apk.sec) + '</code>；main = root <code>' + apk.root + '</code> + jggReps(sec) <code>' +
+          esc(apk.repsSec || '无') + '</code> = <code>' + esc(apk.mainStr) + '</code>；lucky = sec+main = <b>' + esc(r.yang) + '</b>。' +
+          (apk.repsSec ? '（jggReps(sec) 不排除 root，sec 里同数满 3 个照样升到主魂位）' : '');
+      }
       var parts = a.parts || [], extra = a.extra || [];
       var cnt = {};
       parts.join('').split('').forEach(function (c) { cnt[c] = (cnt[c] || 0) + 1; });
@@ -9074,13 +9216,18 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
           : ' ⟹ 无数字凑满 3 个，不追加 ⟹ 阳格 <b>' + esc(r.yang) + '</b>。');
     }
 
-    var html = '<p>以 <code>' + esc(f.birth) + '</code> 为例，把年月日拆成单个数字：</p>' +
+    var html = '<div class="note blue"><b>当前底层算法</b>：' + esc(algoShort(r)) +
+      (isApk ? ' —— 下列步骤按 <code>jggCompute</code> 源码逐步展开。' : ' —— 下列步骤按 <code>nine_palace_core_v5.py</code> 逐步展开。') + '</div>' +
+      '<p>以 <code>' + esc(f.birth) + '</code> 为例，把年月日拆成单个数字：</p>' +
       '<div class="note blue"><b>魄（拆数）</b>：' + esc(digits) + '　合计 <b>' + tot + '</b></div>' +
       '<dl class="kv">' +
       '<dt>① 拆数</dt><dd>年 4 位 + 月 2 位 + 日 2 位，得魄 ' + a.po.length + ' 位（见上）。</dd>' +
       '<dt>② 升魂</dt><dd>同一数字出现 ≥3 次即每 3 个升为辅魂：' +
       (a.up.length ? '<code>' + esc(a.up.join('')) + '</code>' : '本例无') + '。</dd>' +
-      '<dt>③ 判路线</dt><dd>合计 ' + tot + (tot < 10 ? ' < 10 ⟹ <b>路线 B</b>（直接用数根作基座）' : ' ≥ 10 ⟹ <b>路线 A</b>（逐级数根落主魂）') + '。</dd>' +
+      '<dt>③ 判路线</dt><dd>' + (isApk
+        ? 'APK 不设 A/B 路线：按 total 是否 ≤ 10 分「直拼 / 和值链」两支；本例 total ' + apk.total +
+          (apk.total <= 10 ? ' ≤ 10 ⟹ <b>直拼分支</b>。' : ' &gt; 10 ⟹ <b>和值链分支</b>。')
+        : ('合计 ' + tot + (tot < 10 ? ' < 10 ⟹ <b>路线 B</b>（直接用数根作基座）' : ' ≥ 10 ⟹ <b>路线 A</b>（逐级数根落主魂）') + '。')) + '</dd>' +
       '<dt>④ 数根</dt><dd>' + stepA4() + '</dd>' +
       '<dt>⑤ 成串</dt><dd>' + stepA5() + '</dd>' +
       '<dt>⑥ 阴格</dt><dd>把公历换成农历后，用<b>同一套</b>阳格算法再算一遍 ⟹ 阴格 <b>' + esc(r.yin) + '</b>' +
@@ -9089,15 +9236,20 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
       '<dt>⑧ 半补</dt><dd>按时辰五行取补数：金 1·2、木 4·5、水 0·6、火 3、土 7·8·9。本例 ' +
       esc(f.shichen) + ' ⟹ <b>' + esc(r.half || '无') + '</b>。</dd>' +
       '</dl>' +
-      '<div class="note" style="margin-top:12px"><b>两个「主魂」不是一回事</b>：<br>' +
-      '本页第 ④ 步说的「末位数根」指 <code>rds(合计)</code>，是算法落下去的最后一个数；<br>' +
-      '而「灵魂详情」里的<b>主魂</b>在源码中是 <code>yang[-1]</code>（阳格<b>最后一位</b>），<b>辅魂</b>是 <code>yang[:-1]</code>（前面所有位）。' +
-      '有追加位时（第 ⑤ 步凑满 3 个追加）末位会是追加的那个数字，两者就不再相等 —— 这是源侧命名遗留，本页照原样呈现。' +
-      '本例：末位数根 <b>' + esc(String(a.main)) + '</b>，阳格末位（主魂）<b>' + esc(a.soulDetail.mainSoul) + '</b>。</div>';
+      (isApk
+        ? '<div class="note" style="margin-top:12px"><b>APK 的主魂 / 辅魂</b>：num_secondary（辅魂段）＝ lead + body；' +
+          'num_main（主魂）＝ root + jggReps(sec)，整块放串尾。「灵魂详情」的主魂列显示 root，辅魂列显示 sec。' +
+          '本例 root <b>' + esc(String(apk.root)) + '</b>，num_main <b>' + esc(apk.mainStr) + '</b>。</div>'
+        : '<div class="note" style="margin-top:12px"><b>两个「主魂」不是一回事</b>：<br>' +
+          '本页第 ④ 步说的「末位数根」指 <code>rds(合计)</code>，是算法落下去的最后一个数；<br>' +
+          '而「灵魂详情」里的<b>主魂</b>在源码中是 <code>yang[-1]</code>（阳格<b>最后一位</b>），<b>辅魂</b>是 <code>yang[:-1]</code>（前面所有位）。' +
+          '有追加位时（第 ⑤ 步凑满 3 个追加）末位会是追加的那个数字，两者就不再相等 —— 这是源侧命名遗留，本页照原样呈现。' +
+          '本例：末位数根 <b>' + esc(String(a.main)) + '</b>，阳格末位（主魂）<b>' + esc(a.soulDetail.mainSoul) + '</b>。</div>');
     $('al-body').innerHTML = html;
     renderSoulBase();
 
     $('al-verify').innerHTML =
+      '<p class="hint" style="margin:0 0 8px">以下校验数字为构建期按慈海 v5 口径完成；当前底层算法：<b>' + esc(algoShort(r)) + '</b>。</p>' +
       '<div class="grid3">' +
       '<div class="big"><div class="k">农历表</div><div style="font-size:20px;font-weight:600">73,779 天</div>' +
       '<div class="m">1900-01-01 – 2101-12-31，与 <code>lunarcalendar</code> 逐日比对零差异</div></div>' +
@@ -9151,7 +9303,13 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
       '另有 11 条键名本身不是合法阳格（其中 <code>-02167</code> 带负号永远匹配不上）。' +
       '本页因此把前缀匹配降级为「仅提示、不出星级」，只保留精确命中与剥前导零' +
       '（后者明确标 <b>剥零推定</b>），<code>SOUL_DB</code> 同样只用精确匹配。' +
-      '灵魂星级是档案位阶、不是数字的函数——这一条已用分组检验证伪（最强特征组合也只有 47.9% 组内一致）。</div>';
+      '灵魂星级是档案位阶、不是数字的函数——这一条已用分组检验证伪（最强特征组合也只有 47.9% 组内一致）。</div>' +
+      '<div class="note warn"><b>⑦ 时历 APK（jggCompute）口径自带的已知问题（切到 APK 时请留意）</b><br>' +
+      '· <b>子时只有半套</b>：APK 仅「前子时」且固定追加次日（+1 天），无后子时（−1 天）；本页子时换日仍按所选「子时换日规则」执行，APK 算法只替换阳/阴格的成串公式。<br>' +
+      '· <b>闰月未实现</b>：APK 的 <code>yinLeap</code> 参数在函数内从未使用（与 v5 的死代码一样，手稿「闰月前加 1」两边都未实现）。<br>' +
+      '· <b>农历库</b>：本页 APK 模式仍用页面内嵌 1900–2101 农历表（与 lunarcalendar 零差异），不用 APK 的 <code>lunar_lib.js</code>（该库 1933 等 4 段共 120 天差 1 天）。<br>' +
+      '· <b>主魂双字符</b>：<code>num_main = root + jggReps(sec)</code> 有时为两位（如 2012-12-21 的 21）；APK 自己取 <code>charAt(0)</code> 解释、按整串查穴位表会落空回退 9 —— 本页不做穴位映射，主魂列显示 root。<br>' +
+      '· <b>与 v5 的分歧</b>：合计=10 走 ≤10 直拼、不设 MultiSoul、jggReps(sec) 不排除 root（全区间 1,018 天不同，详见 文档说明/九宫格双算法推敲分析_20261215.html）。</div>';
   }
 
   /* ── 命盘长图导出（2026-11-20 加）────────────────────────────────────
@@ -9489,6 +9647,10 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
     ['fName', 'fBirth', 'fShichen', 'fGender', 'fRule'].forEach(function (id) {
       $(id).addEventListener('change', run);   /* 老师 12-07：改参数只重算，不写 11 历史档案 */
     });
+    if ($('fAlgo')) $('fAlgo').addEventListener('change', function () {
+      try { localStorage.setItem('ch_algo', this.value); } catch (eA) { }
+      run();
+    });
     /* 钟点 / 出生地变化：先按真太阳时自动同步时辰，再重算（只跑一次 run，不写表） */
     ['fClock', 'fCity'].forEach(function (id) {
       $(id).addEventListener('change', function () { syncShichenFromClock(); run(); });
@@ -9790,7 +9952,8 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
     var yg = M.yangCalc(p.y, p.m, p.d), ig = M.yinCalc(p.y, p.m, p.d);
     var ym = M.missingNum(yg.grid, yg.po), im = M.missingNum(ig.grid, ig.po);
     $('calSelTag').textContent = iso + ' · 周' + TS_WD[tsWeekday(iso)];
-    var h = '<div class="ts-zw-head">' + iso + ' 星期' + TS_WD[tsWeekday(iso)] + ' · 农历' + esc(H.lunar) + '</div>';
+    var h = '<div class="ts-zw-head">' + iso + ' 星期' + TS_WD[tsWeekday(iso)] + ' · 农历' + esc(H.lunar) +
+      ' · 算法 ' + (M.getAlgo() === 'apk' ? '时历 APK' : '慈海 v5') + '</div>';
     h += '<div class="ts-kv">' +
       tsKv('干支', '<b>' + esc(H.gz) + '</b>') +
       tsKv('节气', esc(jqTxt)) +
@@ -10049,7 +10212,7 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
   var PH_IMAGE = { 0: '空/破', 1: '肺·大肠(金)', 2: '忌神', 3: '心(火)', 4: '肝(木)', 5: '胆(木)', 6: '肾·水', 7: '胃·财', 8: '材', 9: '才·半水' };
   var PH_POS5_EL = ['金', '木', '水', '火', '土'];
   var PH_POS5_BEST = { 0: [1], 1: [7, 8, 9], 2: [1, 2, 6, 9], 3: [3, 4, 5], 4: [7, 8, 9] };
-  var PH_POS5_TABOO = { 2: [3, 7, 8, 9] };
+  var PH_POS5_TABOO = { 1: [3], 2: [3, 7, 8, 9] };
   var PH_SHENG = { '木': '火', '火': '土', '土': '金', '金': '水', '水': '木' };
   var PH_KE = { '木': '土', '土': '水', '水': '火', '火': '金', '金': '木' };
   var PH_REL6 = ['新朋友', '老朋友', '自己', '夫妻/上司', '医院/法院', '宏观/事业'];
@@ -10222,6 +10385,10 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
   /* ══════════ 启动 ══════════ */
   function init() {
     M.lunarInit(window.__LUNAR__);
+    try {
+      var al0 = localStorage.getItem('ch_algo');
+      if (al0 === 'apk' && $('fAlgo')) $('fAlgo').value = 'apk';
+    } catch (eAl) { }
     histSortRead();          /* 排序偏好要在第一次 renderHist 之前读回来 */
     initTheme();
     buildTabs();
