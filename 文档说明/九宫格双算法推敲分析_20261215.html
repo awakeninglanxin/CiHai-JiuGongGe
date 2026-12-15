@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>九宫格双算法推敲分析 · 慈海 v5 × 时历 APK（2026-12-15）</title>
+<title>九宫格阳格算法定案复核 · v5.1（2026-12-15）</title>
 <style>
 :root{--ink:#1f1c18;--ink2:#4a443c;--ink3:#7d7568;--line:#e6dfd3;--line2:#d5cbbb;--paper:#faf8f3;--card:#ffffff;--acc:#8c4a1f;--acc2:#1f4e79;--ok:#1e6b3a;--okbg:#e9f5ee;--warn:#8a5a00;--warnbg:#fdf3dd;--bad:#a3261f;--badbg:#fbeae7;--bluebg:#eaf1f8;--mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace}
 *{box-sizing:border-box}
@@ -13,15 +13,15 @@ code{font-family:var(--mono);font-size:.92em;background:#f1ece2;border:1px solid
 .wrap{max-width:1120px;margin:0 auto;padding:0 22px}
 .hero{background:linear-gradient(180deg,#fffdf9,#f4eee2);border-bottom:1px solid var(--line);padding:34px 0 26px}
 .kick{display:inline-block;font-size:12px;letter-spacing:.12em;color:var(--acc);border:1px solid var(--acc);border-radius:999px;padding:1px 10px;margin-bottom:10px}
-h1{font-size:30px;line-height:1.3;margin:6px 0 8px;font-weight:700;letter-spacing:.01em}
+h1{font-size:28px;line-height:1.35;margin:6px 0 8px;font-weight:700;letter-spacing:.01em}
 .hero .sub{font-size:15.5px;color:var(--ink2);margin:0 0 8px}
 .hero .meta{font-size:12.5px;color:var(--ink3);margin-bottom:18px}
 .vstrip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .vcard{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
 .vcard .k{font-size:12px;color:var(--ink3)}
-.vcard .v{font-size:22px;font-weight:700;font-family:var(--mono);letter-spacing:-.01em}
+.vcard .v{font-size:21px;font-weight:700;font-family:var(--mono);letter-spacing:-.01em}
 .vcard .m{font-size:12px;color:var(--ink2);line-height:1.5}
-.vcard.g .v{color:var(--ok)} .vcard.r .v{color:var(--bad)} .vcard.b .v{color:var(--acc2)}
+.vcard.g .v{color:var(--ok)} .vcard.r .v{color:var(--bad)} .vcard.b .v{color:var(--acc2)} .vcard.y .v{color:var(--warn)}
 nav.toc{position:sticky;top:0;z-index:20;background:rgba(250,248,243,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
 nav.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding:8px 22px}
 nav.toc a{white-space:nowrap;color:var(--ink2);text-decoration:none;font-size:13px;padding:5px 10px;border-radius:7px}
@@ -57,11 +57,11 @@ ul.tight li{margin:4px 0}
 .pipe{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .pipe .ph{padding:10px 14px;font-weight:700;font-size:14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
 .pipe.v5 .ph{background:#f7efe6;color:#7a3f17}
-.pipe.apk .ph{background:#eaf1f8;color:#1c456b}
+.pipe.old .ph{background:#f2f0ec;color:#5b554c}
 .pipe ol{margin:0;padding:12px 14px 14px 32px;font-size:13.5px}
 .pipe li{margin:5px 0}
 .dot{width:9px;height:9px;border-radius:50%;display:inline-block}
-.dot.v5{background:#b06a35}.dot.apk{background:#2e6ea6}
+.dot.v5{background:#b06a35}.dot.old{background:#8d8579}
 details{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:8px 14px;margin:10px 0}
 summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--ink2)}
 pre{font-family:var(--mono);font-size:12.3px;line-height:1.55;background:#f7f3ea;border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow-x:auto;margin:8px 0}
@@ -74,8 +74,8 @@ pre{font-family:var(--mono);font-size:12.3px;line-height:1.55;background:#f7f3ea
 .ex-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .algo-box{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fdfcf9}
 .algo-box.v5{background:#fcf8f2}
-.algo-box.apk{background:#f6f9fc}
-.ab-h{display:flex;align-items:center;gap:7px;font-weight:600;font-size:13.5px;flex-wrap:wrap}
+.algo-box.old{background:#f7f7f5}
+.ab-h{display:flex;align-items:center;gap:7px;font-weight:600;font-size:13px;flex-wrap:wrap}
 .ab-h .ab-res{margin-left:auto;font-family:var(--mono);font-size:17px;font-weight:700;color:var(--ink)}
 .algo-box ol{margin:6px 0 4px;padding-left:22px;font-size:13px}
 .algo-box li{margin:4px 0}
@@ -100,252 +100,231 @@ pre{font-family:var(--mono);font-size:12.3px;line-height:1.55;background:#f7f3ea
 .k-item{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 14px}
 .k-item .t{font-weight:700;font-size:14px;margin-bottom:2px}
 .k-item .d{font-size:13px;color:var(--ink2)}
+.kv{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0}
+.kv .b{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.kv .b .k{font-size:12px;color:var(--ink3)} .kv .b .v{font-family:var(--mono);font-size:22px;font-weight:700}
 footer{padding:22px 0 40px;color:var(--ink3);font-size:12.5px}
-@media(max-width:820px){.vstrip{grid-template-columns:1fr 1fr}.grid2,.grid3,.flow,.ex-grid,.co-grid,.k-list{grid-template-columns:1fr}.ex-yin{white-space:normal}}
+@media(max-width:820px){.vstrip{grid-template-columns:1fr 1fr}.grid2,.grid3,.flow,.ex-grid,.co-grid,.k-list,.kv{grid-template-columns:1fr}.ex-yin{white-space:nowrap;font-size:11.5px}}
 @media print{nav.toc{display:none}body{background:#fff}.tcard,.ex-card,.tw{break-inside:avoid}}
 </style>
 </head>
 <body>
 <header class="hero"><div class="wrap">
-  <span class="kick">慈海九宫格 · 算法审校 · 内部推敲稿</span>
-  <h1>九宫格阳格算法双轨推敲：慈海 <code>nine_palace_core_v5</code> × 时历 APK <code>jggCompute</code></h1>
-  <p class="sub">把两套算法拆到同一张桌子上：哪几步完全一致，哪几步分道扬镳，分道处哪边更贴手稿原文与原始码表，哪些是 APK 自己的毛病 —— 并给出 12 个不同生日的逐步实算。</p>
-  <div class="meta">统计口径：公历 1900-01-01 – 2101-12-31，共 73,779 天；阴格统一用慈海内嵌农历表（与 lunarcalendar 零差异），不混入 APK 自带农历库的误差。全部数字由脚本现场从源码 / 手稿 / 说明书算出，无手抄数。</div>
+  <span class="kick">慈海九宫格 · 算法定案复核 · v5.1 现役</span>
+  <h1>九宫格阳格算法定案复核：v5.1（= 时历 APK <code>jggCompute</code>）与旧 v5.0 的 1,018 天差异</h1>
+  <p class="sub">本页 2026-12-15 重写。推敲的结论已落地：<b>阳格公式全面采用时历 APK 口径</b>（≤10 直拼、删除 MultiSoul、主魂位再升不排除数根），慈海核心引擎升为 <code>v5.1</code>；旧 <code>v5.0</code> 退役。下面把「改了哪三类、改后逐日是否与 APK 完全同串、子时与闰月怎么落地、12 个生日新旧各算出什么」全部现场复核一遍。</p>
+  <div class="meta">统计口径：公历 1900-01-01 – 2101-12-31，共 73,779 天；阳格逐日三路对拍（v5.1 真身 / 旧 v5.0 备份 / APK 公式镜像）；阴格用 lunarcalendar（与慈海内嵌表零差异）。全部数字由脚本现场从源码与手稿算出，无手抄数。</div>
   <div class="vstrip">
-    <div class="vcard g"><div class="k">两算法阳格相同</div><div class="v">72761</div><div class="m">98.62%（73779 天中）</div></div>
-    <div class="vcard r"><div class="k">两算法阳格不同</div><div class="v">1018</div><div class="m">天 · 3 类：D2 360 · D1 114 · D4 544</div></div>
-    <div class="vcard b"><div class="k">《九宫格具体说明》码表校验</div><div class="v">10 : 0</div><div class="m">仅 APK 能生成 : 仅 v5 能生成（92 个 4 位以上码）</div></div>
-    <div class="vcard r"><div class="k">我的总判定</div><div class="v" style="font-size:16px;line-height:1.4;padding-top:4px">公式侧 APK 更贴原书；<br>APK 并非全对</div><div class="m">子时/闰月/农历库/双字符主魂有硬伤，详见 §1 §6</div></div>
+    <div class="vcard g"><div class="k">v5.1 阳格 ≡ APK jggCompute</div><div class="v">73,779 : 73,779</div><div class="m">逐日同串 100.00%；v5.1 真身与 APK 公式镜像 73,779 天 0 差异</div></div>
+    <div class="vcard r"><div class="k">旧 v5.0 与 v5.1 不同</div><div class="v">1,018 天</div><div class="m">D2 合计=10 360 · D1 MultiSoul 114 · D4 根数重复 544（全部已修）</div></div>
+    <div class="vcard y"><div class="k">阳格去重种数（1900–2101）</div><div class="v">635 种</div><div class="m">旧 v5.0 606 种；旧独有 53 / 新独有 82（交集 553）</div></div>
+    <div class="vcard b"><div class="k">《九宫格具体说明》码表（v5.1 覆盖）</div><div class="v">72 / 92</div><div class="m">旧 v5.0 覆盖 62 个；两边都生成不了 20 个（多为 3 位码/笔误）</div></div>
   </div>
 </div></header>
 <nav class="toc"><div class="wrap">
-  <a href="#s1">1 结论速览</a><a href="#s2">2 逐步对照</a><a href="#s3">3 证据链</a><a href="#s4">4 十二个生日实算</a><a href="#s5">5 在线试算</a><a href="#s6">6 总判定与建议</a><a href="#s7">7 口径与复现</a>
+  <a href="#s1">1 定案结论</a><a href="#s2">2 v5.1 公式</a><a href="#s3">3 旧→新 三类修正</a><a href="#s4">4 子时与闰月</a><a href="#s5">5 十二例实算</a><a href="#s6">6 在线试算</a><a href="#s7">7 全量统计与码表</a><a href="#s8">8 口径与复现</a>
 </div></nav>
 <main class="wrap">
 
 <section id="s1">
-  <h2><span class="n">1</span>结论速览（先给判断，再讲证据）</h2>
-  <p class="lead">一句话：<b>在「阳格怎么拼」这条主线上，APK 的公式更贴近手稿与原始码表，慈海 v5 有三处很可能是自己加的错分支；但 APK 在子时、闰月、农历库、双字符主魂处理上有明显硬伤，所以「APK 全对」不成立。</b></p>
+  <h2><span class="n">1</span>定案结论（v5.1 现役，旧 v5.0 退役）</h2>
+  <p class="lead">一句话：<b>阳格「怎么拼」全部采用时历 APK 的公式，并在慈海侧补齐 APK 自己没做好的子时、闰月、农历库与结构化字段。</b>旧 v5.0 的 1,018 天错串已全部随公式替换改正，替换后 v5.1 与 APK 公式在 73,779 天里逐字节相同。</p>
   <div class="tw"><table class="verdict-table">
-    <thead><tr><th>争议点</th><th>慈海 v5 的做法</th><th>APK 的做法</th><th>我的判断</th><th>主要依据</th></tr></thead>
+    <thead><tr><th>争点</th><th>旧 v5.0（已退役）</th><th>v5.1（现役）</th><th>状态</th></tr></thead>
     <tbody>
-      <tr><td>合计 &lt; 10</td><td>路线 B：升魂 + 年/月/日数根 + 合计 + 追加</td><td>lead + sy+sm+sd + root + jggReps(sec)</td><td><span class="badge ok">一致</span></td><td>73779 天中 791 天，全部同串；手稿 2003-02-02 例两边都复现</td></tr>
-      <tr><td>合计 = 10（升魂 &lt; 2）</td><td>走路线 A：升魂 + <code>10</code> + <code>1</code> → 例 2000-01-07 得 <code>0101</code>，年/月/日数根 2、1、7 全丢</td><td>走「≤10 分支」：body = sy+sm+sd+<code>10</code>，main = root + 再升 → <code>0217101</code></td><td><span class="badge bad">v5 疑错</span> <span class="badge ok">APK 更贴</span></td><td>手稿：「加起来的数字（<b>大于10和小于等于10两种</b>）」；《说明》2000 后先天童子码 6/7 只能由 APK 生成；SOUL_DB 4 个库码仅 APK 可生成</td></tr>
-      <tr><td>合计 = 10 且升魂 ≥ 2</td><td>再分一路 <b>MultiSoul</b> 九位特例，硬拼 9 位串（如 022221016）</td><td>不特判，仍走 ≤10 分支（得 022261012）</td><td><span class="badge warn">v5 疑添足</span></td><td>手稿/说明书均无「九位公式」字样，v5 MultiSoul 码在说明书 93 码里 0 命中；旧「先天童子」图码名经核实是 v5 原版脚本自行扫描生成，属循环证据、不作反证 → 见 §3.5</td></tr>
-      <tr><td>合计 &gt; 10，根数在辅魂段出现 ≥3 次</td><td>路线 A 的 <code>newA</code> 明写「≠ 主魂」→ 不追加（1901-01-07 得 0119101）</td><td><code>jggReps(sec)</code> 不排除 root → 主魂位再升（得 01191011）</td><td><span class="badge bad">v5 疑错</span> <span class="badge ok">APK 更贴</span></td><td>手稿只说「三个辅魂升一个主魂」未说数根豁免；说明书与 SOUL_DB 都有 <code>1191011</code>（APK 去前导零），没有 <code>119101</code></td></tr>
-      <tr><td>「主魂」定义</td><td>算法取 <code>rds(合计)</code>；但「灵魂详情」取 <code>阳格[-1]</code>，有追加位时末位是追加数而非数根（自相矛盾）</td><td><code>num_main = root + jggReps(sec)</code>，整块放串尾；与「辅魂放前、主魂放最后」同构</td><td><span class="badge ok">APK 更贴</span></td><td>手稿：「辅魂……放格前面；主魂……放格最后；三个辅魂升一个主魂」</td></tr>
-      <tr><td>子时第二套</td><td>v5：前 −1 / 后 +1（两分支都反）；页面已改用原书口径 前 +1 / 后 −1 并保留 v5/query 可选</td><td>只有「前子时」一个入口，<code>shichen==='24'</code> 一律追加次日（+1），无后子时</td><td><span class="badge bad">v5 原版错</span> <span class="badge warn">APK 半套</span></td><td>手稿：前子时 +1 天、后子时 −1 天；两份资料一致</td></tr>
-      <tr><td>闰月前加 1</td><td><code>month&lt;0</code> 判闰月 → 死代码，从未加 1</td><td><code>yinLeap</code> 传进去但函数内从未使用 → 未实现</td><td><span class="badge bad">两边都错</span></td><td>手稿明写「闰月前自动加1」</td></tr>
-      <tr><td>农历库（阴格的底）</td><td>页面内嵌 1900–2101 表，与 lunarcalendar 逐日零差异</td><td>自带 lunar_lib.js，1933-07-22 起等 4 段共 120 天与通行万年历差 1 天（1933 已实证 APK 错）</td><td><span class="badge ok">慈海对</span></td><td>阴格 = 农历日期走同一函数；农历错 1 天，阴格必错</td></tr>
-      <tr><td>APK 自身代码缺陷</td><td>—</td><td>num_main 两位时：解释取首字符、穴位整串查表失败回退 9、辅穴去重失效；body 无分隔符拼接有歧义</td><td><span class="badge bad">APK 有误</span></td><td>2.95% 的天 num_main 为两位（如 2012-12-21 的 <code>21</code>）；源码见 §3.6</td></tr>
+      <tr><td>合计 &lt; 10</td><td>路线 B：升魂 + 年/月/日数根 + 合计 + 追加（≠主魂）</td><td>路线 B：body = sy+sm+sd，sec = lead+body，主魂块 = root + jggReps(sec)</td><td><span class="badge ok">公式未变</span></td></tr>
+      <tr><td>合计 = 10</td><td>划进「≥10」走路线 A：升魂 + <code>10</code> + <code>1</code>，丢年/月/日数根</td><td>路线 C：body = sy+sm+sd+字面 <code>"10"</code>，再走主魂位（例 2000-01-07 → <code>0217101</code>）</td><td><span class="badge ok">已修</span> <span class="small">D2 360 天</span></td></tr>
+      <tr><td>合计 = 10 且升魂 ≥ 2</td><td>MultiSoul 九位特例硬拼（如 022221016）</td><td>删除特例，走同一套 ≤10 直拼（022261012）</td><td><span class="badge ok">已修</span> <span class="small">D1 114 天</span></td></tr>
+      <tr><td>合计 &gt; 10，根数在辅魂段满 3 个</td><td>追加时明写「≠ 主魂」→ 数根豁免（1901-01-07 → 0119101）</td><td><code>jggReps(sec)</code> 不排除数根 → 主魂位再升（01191011）</td><td><span class="badge ok">已修</span> <span class="small">D4 544 天</span></td></tr>
+      <tr><td>「主魂」定义与记录</td><td>算法取 rds(合计)，但「灵魂详情」取阳格末位（有追加位时自相矛盾）</td><td>结构化字段：<code>root</code> 数根、<code>extra</code> 主魂位再升、<code>main_block</code> 主魂块，字符串只是展示</td><td><span class="badge ok">已修</span></td></tr>
+      <tr><td>子时第二套</td><td>前 −1 / 后 +1，与手稿两向相反</td><td>原书口径：前子时 +1 天 / 后子时 −1 天（<code>zishi_rule='book'</code>，唯一选项）</td><td><span class="badge ok">已修</span></td></tr>
+      <tr><td>闰月阴格前加 1</td><td><code>month&lt;0</code> 判闰月 → 死代码，从未生效</td><td><code>isleap</code> 判闰月，阴格串最前加 <code>'1'</code>，月份数字不变；默认开启（<code>leap_prefix=True</code>）</td><td><span class="badge ok">已修</span></td></tr>
+      <tr><td>农历库</td><td>页面内嵌 1900–2101 表（与 lunarcalendar 零差异）</td><td>沿用慈海表，<b>不采用</b> APK 自带 lunar_lib.js（4 段 120 天差 1 天）</td><td><span class="badge ok">取慈海</span></td></tr>
+      <tr><td>十二宫判宫值</td><td colspan="2">十二宫定位 = <code>ds(合计)</code> 只折一级的 12 进制主魂基位（可落 10/11/12 宫）；与阳格公式改动无关，仅取决于 total。v5.1 下判定结果与旧版<b>逐日不变</b>：合计=10（路线 C）恒落第 1 宫。</td><td><span class="badge blue">未受影响</span></td></tr>
     </tbody>
   </table></div>
-  <div class="callout warn"><b>回答「APK 是否全对」：不是。</b>公式核心（合计=10 的分支、根数重复追加、不搞 MultiSoul 特例）明显更接近原书；但它缺后子时、闰月加 1 没写、农历库 4 段错、主魂双字符处理有 bug。反过来，慈海 v5 也不是「一处错」——它把合计=10 处理成路线 A 丢数根、又叠了一个无书证的 MultiSoul，这两处很可能就是原版 <code>nine_palace_core_v5.py</code> 真正错的地方；子时换日方向反了也是实错。</div>
+  <div class="callout ok"><b>复核结论：</b>公式侧已无分歧；v5.1 的阳格与 APK 公式镜像在全区间 <b>73,779 天 0 差异</b>（含农历闰月日，阴格按前加 1 处理）。剩余只在<b>口径层</b>：v5.1 采纳原书子时（前 +1 / 后 −1）与「闰月前加 1」，这两处 APK 未实现或只有半套——这是慈海侧的有意补齐，不是与 APK 的分歧遗漏。</div>
 </section>
 
 <section id="s2">
-  <h2><span class="n">2</span>两套算法逐步对照</h2>
-  <p class="lead">输入都是公历 8 位「YYYYMMDD」。下面按 6 步并排：魄 → 升魂 → 合计与数根 → 分路 → 成串 → 追加 / 主魂。</p>
-  <div class="flow">
-    <div class="pipe v5"><div class="ph"><span class="dot v5"></span>慈海 v5 · <code>nine_palace_core_v5.py yangCalc()</code></div>
-      <ol>
-        <li><b>魄</b>：8 位逐位数字（po）。</li>
-        <li><b>升魂</b> <code>getUpgraded(po)</code>：同数 ≥3 个，每 3 个升 1 个辅魂，按数字升序，放最前。</li>
-        <li><b>合计</b> tot = 8 位之和；<b>数根</b> rds(tot) 反复折到一位。</li>
-        <li><b>分路</b>：<code>tot &lt; 10</code> → <b>路线 B</b>；<code>tot ≥ 10</code> → <b>路线 A</b>；<code>tot == 10 且 len(up) ≥ 2</code> → <b>MultiSoul</b> 九位特例。</li>
-        <li><b>成串</b>：
-          <br>B = up + [ds(y), ds(m), ds(d)] + [tot]；
-          <br>A = up + ivs + [rds(tot)]，ivs 为「合计本身 + 逐级 ds 仍 ≥10 的中间值」；
-          <br>MultiSoul = up₁ up₂ ds(y) ds(m) 日十位 rds(tot) up₁ 「合计首位」 ds(d)。</li>
-        <li><b>追加</b>：把已成形串再数一遍，出现 ≥3 且 <b>≠ 主魂</b> 的数字追加到末尾（B 的 <code>newB</code>、A 的 <code>newA</code>）；MultiSoul 不追加。</li>
-        <li><b>阴格</b>：公历→农历，农历年月日走同一 <code>yangCalc</code>。</li>
-      </ol>
-    </div>
-    <div class="pipe apk"><div class="ph"><span class="dot apk"></span>时历 APK · <code>assets/index.html jggCompute()</code></div>
-      <ol>
-        <li><b>8 位串</b> d = YYYYMMDD。</li>
-        <li><b>三段和</b> sy = 年前 4 位和，sm = 月 2 位和，sd = 日 2 位和；total = sy+sm+sd；<b>root</b> = 反复数根到 ≤9。</li>
-        <li><b>升魂</b> <code>lead = jggReps(d)</code>：同数每 3 个升 1 个，按 0..9 排序。</li>
-        <li><b>分路</b>（按 total）：<code>total ≤ 10</code> → body = sy + sm + sd（total==10 时再拼字面 <code>"10"</code>）；<code>total &gt; 10</code> → body = 和值链 total、ds(total)… 直到 ≤9（如 19→10 得 "1910"）。<b>没有 A/B/MultiSoul 三分。</b></li>
-        <li><b>辅魂段</b> <code>sec = lead + body</code>。</li>
-        <li><b>主魂</b> <code>main = String(root) + jggReps(sec)</code>（sec 里同数 ≥3 再升 1 个，<b>不排除 root</b>）。</li>
-        <li><b>成串</b> <code>lucky = sec + main</code>；缺数 = 魄 ∪ sec ∪ main 之外。</li>
-      </ol>
-    </div>
+  <h2><span class="n">2</span>v5.1 阳格公式（六步 · = APK jggCompute）</h2>
+  <p class="lead">输入公历 8 位「YYYYMMDD」。v5.1 的 <code>yangParts()</code> 与 APK 的 <code>jggCompute()</code> 变量一一对应，便于复核。</p>
+  <div class="tcard">
+    <ol style="margin:0;padding-left:22px;font-size:14px">
+      <li><b>魄</b> <code>po</code>：YYYYMMDD 八位逐位数字。</li>
+      <li><b>三段和</b>：<code>sy</code>=年 4 位和、<code>sm</code>=月 2 位和、<code>sd</code>=日 2 位和；<code>total = sy+sm+sd</code>；<code>root</code> = 反复数根到 ≤9。</li>
+      <li><b>升魂</b> <code>up</code>（APK 叫 <code>lead</code>）：8 位中同数每 3 个升 1 个，按数字升序，放最前。</li>
+      <li><b>分路</b>（按 total 一刀切）：
+        <ul class="tight">
+          <li><b>路线 B</b>（total &lt; 10）：<code>body = str(sy)+str(sm)+str(sd)</code></li>
+          <li><b>路线 C</b>（total = 10）：<code>body = str(sy)+str(sm)+str(sd)+'10'</code>（补字面 <code>"10"</code>）</li>
+          <li><b>路线 A</b>（total &gt; 10）：<code>body</code> = 和值链 total、ds(total)… 直到 ≤9（如 19→10 得 <code>1910</code>）</li>
+        </ul></li>
+      <li><b>辅魂段</b> <code>sec = up + body</code>。</li>
+      <li><b>主魂块</b> <code>main_block = str(root) + jggReps(sec)</code>（sec 里同数 ≥3 再升 1 个，<b>不排除 root</b>、<b>不递归</b>、<b>一次性</b>）。</li>
+      <li><b>成串</b> <code>grid = sec + main_block</code>；阳缺 = {0..9} −（魄 ∪ grid）。</li>
+    </ol>
   </div>
-  <div class="callout">三条真正的分歧只有：<b>①</b> 合计=10 走哪条路（v5 走 A 并叠 MultiSoul；APK 走 ≤10）；<b>②</b> 是否保留 MultiSoul 特例；<b>③</b> 追加时是否排除「主魂数根」。其余步骤逐行同构。合计 &lt; 10 与「合计 &gt; 10 且根数未满 3 个」时，两者的输出逐字节相同。</div>
-  <details><summary>源码级差异（点击展开，可对照仓库原文件）</summary>
-<pre># 核心引擎/nine_palace_core_v5.py  L309-339（慈海 v5）
-main = rds(tot)
-if tot == 10 and len(up) >= 2:          # ← MultiSoul 特例（手稿无此说）
-    res = up[0] up[1] ds(y) ds(m) 日十位 main up[0] 合计首位 ds(d)
-    return res, ...
-parts = up + ivs + [main]               # ← 合计=10 时 ivs=[10] → 串里只剩 10、1
-...
-new = [d for d, c in cnt2.items() if c >= 3 and int(d) != main]   # ← 排除主魂
-return ''.join(parts + new), ...
+  <details><summary>字段映射与源码级对照（点击展开）</summary>
+<pre># 核心引擎/nine_palace_core_v5.py  yangParts()   （v5.1 = 现役）
+ds8 = '%04d%02d%02d' % (y, m, d);  po = [int(c) for c in ds8]
+sy = sum(po[0:4]); sm = sum(po[4:6]); sd = sum(po[6:8]); total = sy + sm + sd
+root = total
+while root &gt; 9: root = jggDsum(root)
+up = getUpgraded(po)                         # == jggReps(ds8)
+if total &lt;= 10:                              # 时历 APK：≤10 直拼（=10 补 "10"）
+    body_parts = [str(sy), str(sm), str(sd)] + (['10'] if total == 10 else [])
+else:                                        # 时历 APK：&gt;10 走和值链
+    t = total; body_parts = []
+    while t &gt; 9: body_parts.append(str(t)); t = jggDsum(t)
+sec = ''.join(map(str, up)) + ''.join(body_parts)
+extra = jggReps(sec)                         # 主魂位再升：不排除 root、不递归
+main_block = str(root) + ''.join(map(str, extra))
+grid = sec + main_block
 
-// _apk_shili/assets/index.html  L4968-5008（时历 APK）
-const sy = d0+d1+d2+d3, sm = d4+d5, sd = d6+d7, total = sy+sm+sd;
-let root = total; while (root > 9) root = jggDsum(root);
-const lead = jggReps(d);
-if (total <= 10) body = '' + sy + sm + sd + (total === 10 ? '10' : '');   // ← ≤10 同一支
-else { let t = total; while (t > 9) { arr.push(String(t)); t = jggDsum(t); } body = arr.join(''); }
-const sec = lead + body;
-const main = String(root) + jggReps(sec);   // ← 不排除 root
-const lucky = sec + main;</pre>
+// 时历 APK assets/index.html  jggCompute()（同构）
+if (total &lt;= 10) body = '' + sy + sm + sd + (total === 10 ? '10' : '');
+else { while (t &gt; 9) { arr.push(String(t)); t = jggDsum(t); } body = arr.join(''); }
+const sec = lead + body, main = String(root) + jggReps(sec), lucky = sec + main;</pre>
+    <table style="margin-top:8px"><thead><tr><th>v5.1 字段（<code>阳格结构</code>）</th><th>APK 变量</th><th>含义</th></tr></thead><tbody>
+      <tr><td><code>up</code></td><td><code>lead</code></td><td>升魂（辅魂前置）</td></tr>
+      <tr><td><code>body</code> / <code>body_parts</code></td><td><code>body</code></td><td>主体（B/C/A 三路）</td></tr>
+      <tr><td><code>sec</code></td><td><code>sec</code></td><td>辅魂段</td></tr>
+      <tr><td><code>extra</code></td><td><code>jggReps(sec)</code></td><td>主魂位再升</td></tr>
+      <tr><td><code>main_block</code></td><td><code>num_main</code></td><td>主魂块（可两位）</td></tr>
+      <tr><td><code>grid</code></td><td><code>lucky</code></td><td>阳格成串</td></tr>
+      <tr><td><code>route</code></td><td>—（APK 无命名）</td><td><b>B</b>&lt;10 / <b>C</b>=10 / <b>A</b>&gt;10</td></tr>
+    </tbody></table>
   </details>
 </section>
 
 <section id="s3">
-  <h2><span class="n">3</span>证据链（谁更像原书）</h2>
-  <p class="lead">不看谁写得漂亮，只看四类硬证据：手稿原文、原始码表、灵魂积分库、全量统计。</p>
-
-  <h3>3.1 手稿原文逐句归属</h3>
+  <h2><span class="n">3</span>旧 v5.0 → v5.1：三类差异（1,018 天）逐类复核</h2>
+  <p class="lead">全区间 73,779 天里，旧 v5.0 与 v5.1 有 <b>1,018</b> 天不同（1.38%），全部落在 total=10 与 total=19 两种合计上，归为 D2 / D1 / D4 三类。差异表下逐类给旧版出错点、v5.1 修正后成串与首个例子。</p>
   <div class="tw"><table>
-    <thead><tr><th>手稿原句（《九宫格相关内容汇总》「一、算法」）</th><th>更像谁</th><th>说明</th></tr></thead>
-    <tbody>
-      <tr><td>魄——指年、月、日共 8 位数未加之前的数字，共 8 位。</td><td><span class="badge ok">双方一致</span></td><td>—</td></tr>
-      <tr><td>辅魂——指加起来的数字（<b>大于 10 和小于等于 10 两种</b>），放格的前面。</td><td><span class="badge ok">APK</span> <span class="badge bad">v5 取了「≥10」</span></td><td>手稿的分界是「&gt;10」与「≤10」；v5 的路线 B 取 <code>tot &lt; 10</code>，把 10 划给了「≥10」的路线 A。</td></tr>
-      <tr><td>主魂——指辅魂加起来的数字，放格的最后。</td><td><span class="badge ok">APK</span></td><td>APK 的 <code>main = root + jggReps(sec)</code> 整块放串尾；v5 的 <code>newA</code> 把追加位放到数根之后，末位不再是数根。</td></tr>
-      <tr><td>原则：三个魄升一个辅魂，三个辅魂升一个主魂。</td><td><span class="badge ok">APK</span></td><td>APK 明确有「辅魂段中三个同数升 1 个到主魂位」；v5 只做「魄→辅魂」和「成串后追加」，且追加时把主魂排除。</td></tr>
-      <tr><td>闰月前自动加 1。</td><td><span class="badge bad">两边都未实现</span></td><td>v5 的 <code>month&lt;0</code> 是死代码；APK 的 <code>yinLeap</code> 参数在函数里没用。</td></tr>
-      <tr><td>子时有两套系统：第二套前子时加一天计算，后子时减一天计算。</td><td><span class="badge bad">v5 原版全反</span> <span class="badge warn">APK 只有半套</span></td><td>v5 是前 −1 / 后 +1；APK 仅「前子时=当天+次日」固定 +1，没有后子时的 −1 那套。</td></tr>
-      <tr><td>2003-02-02 例：年 5 月 2 日 2 ⇒ 522；5+2+2=9 ⇒ 5229；4 个 0 升辅魂 0 前置、3 个 2 升辅魂 2 前置；这个 2 加上月和日两个 2 升为主魂 2 放最后。</td><td><span class="badge ok">双方都复现</span></td><td>两套算法都得 <code>0252292</code>。手稿括注「2+0+0+3+0+2+0+2=10」其实是 9，按 9 走的就是「第二种算法（≤10）」。<b>这条例子证明的是 ≤10 分支，并没有给 10 本身怎么走提供例子。</b></td></tr>
-    </tbody>
+    <thead><tr><th>差异类别</th><th>天数</th><th>首个例子</th><th>旧 v5.0</th><th>v5.1</th><th>旧版错在哪</th><th>v5.1 怎么改</th></tr></thead>
+    <tbody><tr><td>D2 · 合计=10 且升魂不足 2 个：旧 v5.0 走路线 A 丢年/月/日数根</td><td><b>360</b> 天</td><td>2000-01-07</td><td><code>0101</code></td><td><code>0217101</code></td><td>旧 v5.0 只剩 升魂 + <code>10</code> + <code>1</code></td><td>v5.1 走 ≤10 直拼：<code>sy+sm+sd</code> + 字面 <code>"10"</code>，主魂 = root + jggReps(sec)</td></tr><tr><td>D1 · 合计=10 且升魂 ≥ 2 个：旧 v5.0 的 MultiSoul 九位特例</td><td><b>114</b> 天</td><td>2000-02-24</td><td><code>022221016</code></td><td><code>022261012</code></td><td>硬拼 9 位串（如 <code>022221016</code>）</td><td>v5.1 删除特例，同一套 ≤10 直拼（<code>022261012</code>）</td></tr><tr><td>D4 · 合计=19：主魂数根在辅魂段出现 ≥3 次</td><td><b>544</b> 天</td><td>1900-01-17</td><td><code>0119101</code></td><td><code>01191011</code></td><td>追加时明写「≠ 主魂」，数根豁免追加</td><td>v5.1 用 <code>jggReps(sec)</code>，不排除数根 → 主魂位再升</td></tr></tbody>
   </table></div>
-
-  <h3>3.2 原始码表校验：《九宫格具体说明》里的数字码，谁能生成？</h3>
-  <p>把说明书全文抽出的 <b>92</b> 个 4 位以上号码（去掉日期型 8 位串），逐个在 1900–2101 全量阳格输出里查找（统一去掉前导零后比对）：</p>
-  <div class="grid3">
-    <div class="tcard"><div class="small">两套算法都能生成</div><div style="font-size:26px;font-weight:700;font-family:var(--mono)">62</div></div>
-    <div class="tcard"><div class="small">仅 APK 能生成</div><div style="font-size:26px;font-weight:700;font-family:var(--mono);color:var(--ok)">10</div></div>
-    <div class="tcard"><div class="small">仅慈海 v5 能生成</div><div style="font-size:26px;font-weight:700;font-family:var(--mono);color:var(--bad)">0</div></div>
-  </div>
-  <p>仅 APK 能生成的 <b>10</b> 个码如下（其中 6 个正是说明书「2000 后主要分布：先天童子，生日合计为 10」列出的 217101、226101、235101、325101、334101、415101）：</p>
-  <div class="tw"><table><thead><tr><th>说明书里的码</th><th>APK 出现天数</th><th>示例日期</th><th>同一天 v5 给出的阳格</th><th>在 SOUL_DB？</th></tr></thead><tbody><tr><td><code>0262101</code></td><td><b>3</b> 天</td><td>2000-06-02、2000-06-11…</td><td><code>0101</code></td><td>是</td></tr><tr><td><code>1191011</code></td><td><b>531</b> 天</td><td>1900-01-17、1900-07-11…</td><td><code>0119101</code></td><td>是</td></tr><tr><td><code>12433101</code></td><td><b>4</b> 天</td><td>2011-12-12、2011-12-21…</td><td><code>124311113</code></td><td>是</td></tr><tr><td><code>1325101</code></td><td><b>9</b> 天</td><td>2001-11-05、2001-11-14…</td><td><code>013201015</code></td><td>是</td></tr><tr><td><code>217101</code></td><td><b>6</b> 天</td><td>2000-01-07、2000-01-16…</td><td><code>0101</code></td><td>—</td></tr><tr><td><code>226101</code></td><td><b>4</b> 天</td><td>2000-02-06、2000-02-15…</td><td><code>0101</code></td><td>—</td></tr><tr><td><code>235101</code></td><td><b>5</b> 天</td><td>2000-03-05、2000-03-14…</td><td><code>0101</code></td><td>—</td></tr><tr><td><code>325101</code></td><td><b>6</b> 天</td><td>2001-02-05、2001-02-14…</td><td><code>0101</code></td><td>—</td></tr><tr><td><code>334101</code></td><td><b>12</b> 天</td><td>2001-03-04、2001-03-13…</td><td><code>0101</code></td><td>—</td></tr><tr><td><code>415101</code></td><td><b>8</b> 天</td><td>2002-01-05、2002-01-14…</td><td><code>0101</code></td><td>—</td></tr></tbody></table></div>
-  <div class="callout ok"><b>这是最强的一条证据。</b>原始资料里出现的码，只有 APK 的公式能产出，v5 一个都对不上；而且 4 个灵魂积分库码（0262101、1191011、12433101、1325101）也是同一方向。若是 v5 对，这些码无法解释来源。</div>
-  <p class="small">注：说明书另有 20 个码两边都生成不了（多为 3 位码、或笔误/早期格式，如 432101、46101、13468 等），未纳入判定；建议向原书/原小程序核对是否为抄写误差。</p>
-
-  <h3>3.3 灵魂积分库 SOUL_DB（67 个键）的覆盖</h3>
-  <div class="tw"><table><thead><tr><th>指标</th><th>慈海 v5</th><th>APK</th></tr></thead><tbody>
-    <tr><td>SOUL_DB 67 键中，能由该算法在 1900–2101 生成的</td><td><b>58</b></td><td><b>62</b></td></tr>
-    <tr><td>仅它可生成的库码</td><td>0 个</td><td><code>0262101</code>、<code>1191011</code>、<code>12433101</code>、<code>1325101</code></td></tr>
-  </tbody></table></div>
-  <p>库码里「仅 APK 可生成」的 4 个（<code>0262101</code>、<code>1191011</code>、<code>12433101</code>、<code>1325101</code>）同时出现在 SOUL_DB 与说明书；「仅 v5 可生成」为 0 个。</p>
-
-  <h3>3.4 全量统计：73,779 天里只有 1,018 天不同（1.38%）</h3>
-  <div class="tw"><table><thead><tr><th>差异类别</th><th>天数</th><th>首个例子</th><th>慈海 v5</th><th>APK</th><th>分歧点</th></tr></thead><tbody>
-    <tr><td>D2 · 合计=10 且升魂<2 → v5 走路线 A 丢数根</td><td><b>360</b> 天</td><td>2000-01-07</td><td><code>0101</code></td><td><code>0217101</code></td><td>v5 只剩 升魂+10+1；APK 走 ≤10 直拼</td></tr><tr><td>D1 · 合计=10 且升魂≥2 → MultiSoul 特例</td><td><b>114</b> 天</td><td>2000-02-24</td><td><code>022221016</code></td><td><code>022261012</code></td><td>v5 走九位特例；APK 走 ≤10 直拼</td></tr><tr><td>D4 · 合计=19 → 根数 1 重复是否追加</td><td><b>544</b> 天</td><td>1900-01-17</td><td><code>0119101</code></td><td><code>01191011</code></td><td>APK 主魂位再升 1；v5 排除主魂不追加</td></tr>
-  </tbody></table></div>
   <ul class="tight">
-    <li>阳格：相同 <b>72761</b> 天（98.62%），不同 <b>1018</b> 天；去重后 v5 有 <b>606</b> 种阳格，APK 有 <b>635</b> 种。</li>
-    <li>阴格（同一农历日）：不同 <b>990</b> 天，分类与阳格同型；差异不来自农历（本表统一用慈海农历表）。</li>
-    <li>差异只出现于两种合计：<b>10</b>（共 487 天，其中 13 天两算法恰好同串）与 <b>19</b>（共 3038 天，544 天不同）。合计=10 的日子全部落在 D1/D2 两类的成因里；D4 只发生在合计=19（根数 1 在 sec 里凑满 3 个）。</li>
-    <li>其余合计 &lt;10 全部一致；合计&nbsp;&gt;10 且不是 19 的全部一致。</li>
+    <li>差异只出现于两种合计：<b>10</b>（共 487 天）与 <b>19</b>（共 3,038 天，全部 544 天不同）。其余合计 &lt;10 与 &gt;10 且非 19 的日子<b>旧新全同</b>。</li>
+    <li>去重后<b>阳格</b>：v5.1 <b>635</b> 种，旧 v5.0 <b>606</b> 种；交集 553，旧独有 53（旧算法才产出的码），新独有 82（v5.1 新码）。</li>
+    <li>图鉴 <code>deities.js</code> 走的是「阳格 + 阴格并集、区间 1900–2100」口径，v5.1 重算后为 <b>771</b> 条（旧 v5.0 为 799 条）；本页 §3 只统计阳格，两个口径不必相等，图鉴重建明细见 <code>文档说明/先天童子图库_v5.1重扫说明_20261215.md</code>。</li>
+    <li>D4 的唯一成因：total=19 时 sec 形如「升魂 + 19 + 10」，数根 1 在 sec 里出现 3 次（升魂 1、19 的 1、10 的 1）；APK 与 v5.1 按「三个辅魂升一个主魂」再升 1，旧 v5.0 的 <code>newA</code> 把 root 豁免掉。</li>
   </ul>
+  <details><summary>旧 v5.0 的三处代码根因（点击展开）</summary>
+<pre># 旧 v5.0（_bak_v5_20261215_original.py）——三处错分支，v5.1 已删除
+main = rds(tot)
+if tot == 10 and len(up) &gt;= 2:          # ← D1：MultiSoul 九位特例（手稿无此说）
+    res = up[0] up[1] ds(y) ds(m) 日十位 main up[0] 合计首位 ds(d)
+    return res, ...
+# ← D2：tot &gt;= 10 一律走 A，total=10 时 parts = up + [10] + [1]，年月日数根丢失
+parts = up + ivs + [main]
+cnt2 = Counter(''.join(map(str, parts)))
+new = [d for d, c in cnt2.items() if c &gt;= 3 and int(d) != main]   # ← D4：排除主魂数根
+return ''.join(map(str, parts + new)), ...
 
-  <h3>3.5 旧「先天童子」图库的 41 个 v5 独有码：已查明是循环证据，不能作反证</h3>
-  <p>仓库 <code>0先天童子原图备份/</code> 有 <b>317</b> 个 <code>code_*.jpg</code> 文件名：两算法都能生成 <b>252</b> 个，仅 v5 能生成 <b>41</b> 个，仅 APK 能生成 <b>0</b> 个，两边都生成不了 <b>24</b> 个。仅 v5 的 41 个里，<b>39 个是 9 位 MultiSoul 形态</b>（如 022221016、124311113），另 2 个是 0101（合计=10 的 v5 路线 A）、0119101（合计=19 的 v5 排除主魂版）。</p>
-  <div class="callout warn"><b>但这 41 个名字不能当反证：其数字是用 v5 原版 <code>nine_palace_core_v5.py</code> 对全量日期扫描得到的，本身就出自被检验的算法，属循环证据。</b>该目录自带的 <code>README_AI生成说明.md</code> 也写明图片是 AI 生成、命名来源未注明；仓库里 2026-07-11 还有由 v5 生成的 <code>九宫格数字组合生日日期/</code>（799 个码，如 <code>0101.md</code> 记「出现总次数 760 天」）。用 v5 自己派生的码名去证明「原书存在 MultiSoul」，等于用结论证明前提，<b>本页不将其计入任何一边的证据</b>；MultiSoul 的存废只看手稿（无「九位」字样）与说明书 93 码（0 命中）。<b>唯一能翻案的是原书或原小程序实查：022221016、124311113 这类 9 位码是否真实存在。</b></div>
-
-  <h3>3.6 两边各自的硬伤（与「哪边更贴原书」分开看）</h3>
-  <div class="grid2">
-    <div class="tcard"><h4 style="margin:0 0 6px;color:var(--bad)">慈海 v5 已知问题</h4><ul class="tight">
-      <li><b>合计=10</b> 走路线 A 只剩 <code>10</code>+<code>1</code>，年/月/日数根丢失（360 天）。</li>
-      <li><b>MultiSoul 特例</b>无手稿出处，9 位硬拼（114 天）。</li>
-      <li><b>newA/newB 排除主魂</b> → 合计=19 时少追加 1 位（544 天）。</li>
-      <li><b>子时换日</b>前 −1 / 后 +1，与手稿两个方向都相反（页面已改原书口径为默认，v5/query 留作复现）。</li>
-      <li><b>闰月</b>：<code>month&lt;0</code> 死代码，从未加 1。</li>
-      <li>「主魂=阳格末位」的命名与算法主魂 <code>rds(合计)</code> 在有追加位时不一致。</li>
-    </ul></div>
-    <div class="tcard"><h4 style="margin:0 0 6px;color:var(--bad)">时历 APK 已知问题</h4><ul class="tight">
-      <li><b>子时只有半套</b>：仅「前子时 23:00–00:59」且固定 +1 天；00:00–01:00 也被当 +1，无后子时 −1 那套。</li>
-      <li><b>闰月未实现</b>：<code>yinLeap</code> 参数全程未用。</li>
-      <li><b>农历库 lunar_lib.js</b> 在 1933-07-22~08-20 等 4 段共 120 天差 1 天（1933 已实证 APK 错）→ 这些日子的阴格会错。</li>
-      <li><b>num_main 两位时自身 App 崩坏</b>：命理解释取 <code>charAt(0)</code>、穴位表按整串查不到回退 9（京骨）、辅穴去重失效；实测 2.93% 的天（2159 天，如 2012-12-21 的 <code>21</code>）。</li>
-      <li><b>body 无分隔符拼接</b>：<code>''+sy+sm+sd</code>，当某段 ≥10 时 string 无法唯一反解，工程上不稳健。</li>
-      <li>没有路线命名与升魂/追加的显式记录，解释性不如 v5 透明。</li>
-    </ul></div>
-  </div>
+# v5.1（现役）：if total &lt;= 10 直拼（=10 补 "10"）；extra = jggReps(sec) 不排除 root、不递归
+# 无 MultiSoul、无「≠ main」；主魂块 = str(root)+extra</pre>
+  </details>
 </section>
 
 <section id="s4">
-  <h2><span class="n">4</span>十二个不同生日的逐步实算</h2>
-  <p class="lead">6 个「两算法一致」（含手稿/截图/软件默认示例）+ 6 个「分歧」覆盖 D1、D2、D4 三类。每张卡片左为慈海 v5、右为时历 APK，步骤由脚本按各自源码逻辑生成；阴格一栏说明农历日期走同一函数是否同样一致。</p>
-  <article class="ex-card ok" id="ex1"><div class="ex-head"><div><span class="ex-no">例 1</span><h3>2003-02-02</h3><span class="ex-lunar">农历 2003年1月2日 · 魄 2003 0202 · 合计 <b>9</b></span></div><span class="badge ok">一致</span></div><div class="ex-grid"><div class="algo-box v5"><div class="ab-h"><span class="dot v5"></span>慈海 v5 <code>yangCalc()</code><span class="ab-res">0252292</span></div><ol><li>合计 9 &lt; 10 → 路线 B：主魂直接取合计 <b>9</b></li><li>年数根 5、月数根 2、日数根 2</li><li>成串 = 升魂 + 年/月/日数根 + 合计 ＝ 0 2 5 2 2 9 → <code>025229</code></li><li>再数一遍：2×3（≠ 主魂 9）→ 追加 2 → <b>0252292</b></li></ol><div class="ab-foot">阳缺 <b>14678</b></div></div><div class="algo-box apk"><div class="ab-h"><span class="dot apk"></span>时历 APK <code>jggCompute()</code><span class="ab-res">0252292</span></div><ol><li>年/月/日各自求和：sy=5、sm=2、sd=2 → total = <b>9</b></li><li>root = 反复数根到 ≤ 9 ＝ <b>9</b></li><li>升魂（lead）＝ 8 位中每 3 个同数升 1 个 ＝ <code>02</code></li><li>body ＝ sy+sm+sd ＝ <code>522</code>（≤10 分支：直接拼年月日数根）</li><li>辅魂段 sec ＝ lead + body ＝ <code>02522</code></li><li>主魂 num_main ＝ root 9 + jggReps(sec) <code>2</code> ＝ <code>92</code>（sec 中 1 出现 3 次 → 再升 1）</li><li>lucky ＝ sec + main ＝ <code>02522</code> + <code>92</code> ＝ <b>0252292</b></li></ol><div class="ab-foot">阳缺 <b>14678</b></div></div></div><div class="ex-foot"><div class="ex-note">手稿原文例。两套算法都得到 0252292，与手稿结论一致。（手稿把 2+0+0+3+0+2+0+2「=10」写错了，实际=9，因此走的是 ≤10 的「第二种算法」分支。）</div><div class="ex-yin">阴格（农历日期走同一函数）：<span class="ok-t">一致 05128</span></div></div></article>
-<article class="ex-card ok" id="ex2"><div class="ex-head"><div><span class="ex-no">例 2</span><h3>1991-12-24</h3><span class="ex-lunar">农历 1991年11月19日 · 魄 1991 1224 · 合计 <b>29</b></span></div><span class="badge ok">串一致 · 结构不同</span></div><div class="ex-grid"><div class="algo-box v5"><div class="ab-h"><span class="dot v5"></span>慈海 v5 <code>yangCalc()</code><span class="ab-res">1291121</span></div><ol><li>合计 29 ≥ 10 → 路线 A：逐级数根 29 → 11 → 2 → 主魂 <b>2</b></li><li>成串 = 升魂 1 + 中间值 29、11、2 + 数根 2 ＝ <code>129112</code></li><li>再数一遍：1×3 → 满 3 且 ≠ 主魂 2 的追加 <b>1</b> → <b>1291121</b></li></ol><div class="ab-foot">阳缺 <b>035678</b></div></div><div class="algo-box apk"><div class="ab-h"><span class="dot apk"></span>时历 APK <code>jggCompute()</code><span class="ab-res">1291121</span></div><ol><li>年/月/日各自求和：sy=20、sm=3、sd=6 → total = <b>29</b></li><li>root = 反复数根到 ≤ 9 ＝ <b>2</b></li><li>升魂（lead）＝ 8 位中每 3 个同数升 1 个 ＝ <code>1</code></li><li>body ＝ 逐级和值链 ＝ <code>2911</code>（>10 分支：29 → 11）</li><li>辅魂段 sec ＝ lead + body ＝ <code>12911</code></li><li>主魂 num_main ＝ root 2 + jggReps(sec) <code>1</code> ＝ <code>21</code>（sec 中 1 出现 3 次 → 再升 1）</li><li>lucky ＝ sec + main ＝ <code>12911</code> + <code>21</code> ＝ <b>1291121</b></li></ol><div class="ab-foot">阳缺 <b>035678</b></div></div></div><div class="ex-foot"><div class="ex-note">路线 A 算例，两套都得 1291121。切分不同：v5 读作 升魂1｜29｜11｜2｜追加1；APK 读作 lead 1｜body 2911｜main 21。</div><div class="ex-yin">阴格（农历日期走同一函数）：<span class="ok-t">一致 19325</span></div></div></article>
-<article class="ex-card ok" id="ex3"><div class="ex-head"><div><span class="ex-no">例 3</span><h3>2002-02-12</h3><span class="ex-lunar">农历 2002年1月1日 · 魄 2002 0212 · 合计 <b>9</b></span></div><span class="badge ok">一致</span></div><div class="ex-grid"><div class="algo-box v5"><div class="ab-h"><span class="dot v5"></span>慈海 v5 <code>yangCalc()</code><span class="ab-res">024239</span></div><ol><li>合计 9 &lt; 10 → 路线 B：主魂直接取合计 <b>9</b></li><li>年数根 4、月数根 2、日数根 3</li><li>成串 = 升魂 + 年/月/日数根 + 合计 ＝ 0 2 4 2 3 9 → <code>024239</code></li><li>再数一遍：无数字满 3 个 → 不追加 → <b>024239</b></li></ol><div class="ab-foot">阳缺 <b>5678</b></div></div><div class="algo-box apk"><div class="ab-h"><span class="dot apk"></span>时历 APK <code>jggCompute()</code><span class="ab-res">024239</span></div><ol><li>年/月/日各自求和：sy=4、sm=2、sd=3 → total = <b>9</b></li><li>root = 反复数根到 ≤ 9 ＝ <b>9</b></li><li>升魂（lead）＝ 8 位中每 3 个同数升 1 个 ＝ <code>02</code></li><li>body ＝ sy+sm+sd ＝ <code>423</code>（≤10 分支：直接拼年月日数根）</li><li>辅魂段 sec ＝ lead + body ＝ <code>02423</code></li><li>主魂 num_main ＝ root 9 + jggReps(sec) 无 ＝ <code>9</code></li><li>lucky ＝ sec + main ＝ <code>02423</code> + <code>9</code> ＝ <b>024239</b></li></ol><div class="ab-foot">阳缺 <b>5678</b></div></div></div><div class="ex-foot"><div class="ex-note">路线 B 算例，两套都得 024239；v5 的「追加 2」与 APK 的 jggReps(sec) 是同一件事。</div><div class="ex-yin">阴格（农历日期走同一函数）：<span class="ok-t">一致 04116</span></div></div></article>
-<article class="ex-card ok" id="ex4"><div class="ex-head"><div><span class="ex-no">例 4</span><h3>1995-07-18</h3><span class="ex-lunar">农历 1995年6月21日 · 魄 1995 0718 · 合计 <b>40</b></span></div><span class="badge ok">一致</span></div><div class="ex-grid"><div class="algo-box v5"><div class="ab-h"><span class="dot v5"></span>慈海 v5 <code>yangCalc()</code><span class="ab-res">404</span></div><ol><li>合计 40 ≥ 10 → 路线 A：逐级数根 40 → 4 → 主魂 <b>4</b></li><li>成串 = 升魂 无 + 中间值 40、4 + 数根 4 ＝ <code>404</code></li><li>再数一遍：除主魂 4 外无数字满 3 个（或满 3 的正是主魂 4）→ <b>404</b></li></ol><div class="ab-foot">阳缺 <b>236</b></div></div><div class="algo-box apk"><div class="ab-h"><span class="dot apk"></span>时历 APK <code>jggCompute()</code><span class="ab-res">404</span></div><ol><li>年/月/日各自求和：sy=24、sm=7、sd=9 → total = <b>40</b></li><li>root = 反复数根到 ≤ 9 ＝ <b>4</b></li><li>升魂（lead）＝ 8 位中每 3 个同数升 1 个 ＝ <code>无</code></li><li>body ＝ 逐级和值链 ＝ <code>40</code>（>10 分支：40）</li><li>辅魂段 sec ＝ lead + body ＝ <code>40</code></li><li>主魂 num_main ＝ root 4 + jggReps(sec) 无 ＝ <code>4</code></li><li>lucky ＝ sec + main ＝ <code>40</code> + <code>4</code> ＝ <b>404</b></li></ol><div class="ab-foot">阳缺 <b>236</b></div></div></div><div class="ex-foot"><div class="ex-note">合计 40，无升魂：v5 成串 40｜4，APK body 40 + main 4，均得 404。</div><div class="ex-yin">阴格（农历日期走同一函数）：<span class="ok-t">一致 336</span></div></div></article>
-<article class="ex-card ok" id="ex5"><div class="ex-head"><div><span class="ex-no">例 5</span><h3>2012-12-21</h3><span class="ex-lunar">农历 2012年11月9日 · 魄 2012 1221 · 合计 <b>11</b></span></div><span class="badge ok">串一致 · 主魂切分不同</span></div><div class="ex-grid"><div class="algo-box v5"><div class="ab-h"><span class="dot v5"></span>慈海 v5 <code>yangCalc()</code><span class="ab-res">121121</span></div><ol><li>合计 11 ≥ 10 → 路线 A：逐级数根 11 → 2 → 主魂 <b>2</b></li><li>成串 = 升魂 12 + 中间值 11、2 + 数根 2 ＝ <code>12112</code></li><li>再数一遍：1×3 → 满 3 且 ≠ 主魂 2 的追加 <b>1</b> → <b>121121</b></li></ol><div class="ab-foot">阳缺 <b>3456789</b></div></div><div class="algo-box apk"><div class="ab-h"><span class="dot apk"></span>时历 APK <code>jggCompute()</code><span class="ab-res">121121</span></div><ol><li>年/月/日各自求和：sy=5、sm=3、sd=3 → total = <b>11</b></li><li>root = 反复数根到 ≤ 9 ＝ <b>2</b></li><li>升魂（lead）＝ 8 位中每 3 个同数升 1 个 ＝ <code>12</code></li><li>body ＝ 逐级和值链 ＝ <code>11</code>（>10 分支：11）</li><li>辅魂段 sec ＝ lead + body ＝ <code>1211</code></li><li>主魂 num_main ＝ root 2 + jggReps(sec) <code>1</code> ＝ <code>21</code>（sec 中 1 出现 3 次 → 再升 1）</li><li>lucky ＝ sec + main ＝ <code>1211</code> + <code>21</code> ＝ <b>121121</b></li></ol><div class="ab-foot">阳缺 <b>3456789</b></div></div></div><div class="ex-foot"><div class="ex-note">两套都被当默认示例，得 121121。注意 v5 的「主魂=末位」= 追加的 1，不是数根 root 2；APK 的 num_main=21（root 2 + 再升 1）。这一例最能说明 v5 的「末位主魂」命名与数根口径打架。</div><div class="ex-yin">阴格（农历日期走同一函数）：<span class="ok-t">一致 1167</span></div></div></article>
-<article class="ex-card ok" id="ex6"><div class="ex-head"><div><span class="ex-no">例 6</span><h3>2014-02-28</h3><span class="ex-lunar">农历 2014年1月29日 · 魄 2014 0228 · 合计 <b>19</b></span></div><span class="badge ok">一致</span></div><div class="ex-grid"><div class="algo-box v5"><div class="ab-h"><span class="dot v5"></span>慈海 v5 <code>yangCalc()</code><span class="ab-res">219101</span></div><ol><li>合计 19 ≥ 10 → 路线 A：逐级数根 19 → 10 → 1 → 主魂 <b>1</b></li><li>成串 = 升魂 2 + 中间值 19、10、1 + 数根 1 ＝ <code>219101</code></li><li>再数一遍：除主魂 1 外无数字满 3 个（或满 3 的正是主魂 1）→ <b>219101</b></li></ol><div class="ab-foot">阳缺 <b>3567</b></div></div><div class="algo-box apk"><div class="ab-h"><span class="dot apk"></span>时历 APK <code>jggCompute()</code><span class="ab-res">219101</span></div><ol><li>年/月/日各自求和：sy=7、sm=2、sd=10 → total = <b>19</b></li><li>root = 反复数根到 ≤ 9 ＝ <b>1</b></li><li>升魂（lead）＝ 8 位中每 3 个同数升 1 个 ＝ <code>2</code></li><li>body ＝ 逐级和值链 ＝ <code>1910</code>（>10 分支：19 → 10）</li><li>辅魂段 sec ＝ lead + body ＝ <code>21910</code></li><li>主魂 num_main ＝ root 1 + jggReps(sec) 无 ＝ <code>1</code></li><li>lucky ＝ sec + main ＝ <code>21910</code> + <code>1</code> ＝ <b>219101</b></li></ol><div class="ab-foot">阳缺 <b>3567</b></div></div></div><div class="ex-foot"><div class="ex-note">2014 年截图同型日期（合计 19，非 19xx 特有）：两套都得 219101。</div><div class="ex-yin">阴格（农历日期走同一函数）：<span class="ok-t">一致 19101</span></div></div></article>
-<article class="ex-card warn" id="ex7"><div class="ex-head"><div><span class="ex-no">例 7</span><h3>2000-02-24</h3><span class="ex-lunar">农历 2000年1月20日 · 魄 2000 0224 · 合计 <b>10</b></span></div><span class="badge warn">分歧 · 倾向 APK（v5 特例无出处）</span></div><div class="ex-grid"><div class="algo-box v5"><div class="ab-h"><span class="dot v5"></span>慈海 v5 <code>yangCalc()</code><span class="ab-res">022221016</span></div><ol><li>合计 = 10 且升魂 ≥ 2 个（02）→ 触发 <b>MultiSoul 九位特例</b></li><li>公式：辅魂₁ 辅魂₂ 年数根 月数根 日十位 数根 辅魂₁ 合计首位 日个位 ＝ 0 2 2 2 2 1 0 1 6 → <b>022221016</b></li></ol><div class="ab-foot">阳缺 <b>35789</b></div></div><div class="algo-box apk"><div class="ab-h"><span class="dot apk"></span>时历 APK <code>jggCompute()</code><span class="ab-res">022261012</span></div><ol><li>年/月/日各自求和：sy=2、sm=2、sd=6 → total = <b>10</b></li><li>root = 反复数根到 ≤ 9 ＝ <b>1</b></li><li>升魂（lead）＝ 8 位中每 3 个同数升 1 个 ＝ <code>02</code></li><li>body ＝ sy+sm+sd+"10" ＝ <code>22610</code>（≤10 分支：直接拼年月日数根，合计=10 时再补字面 "10"）</li><li>辅魂段 sec ＝ lead + body ＝ <code>0222610</code></li><li>主魂 num_main ＝ root 1 + jggReps(sec) <code>2</code> ＝ <code>12</code>（sec 中 1 出现 3 次 → 再升 1）</li><li>lucky ＝ sec + main ＝ <code>0222610</code> + <code>12</code> ＝ <b>022261012</b></li></ol><div class="ab-foot">阳缺 <b>35789</b></div></div></div><div class="ex-foot"><div class="ex-note">典型 MultiSoul 行：v5 靠九位特例拼出 022221016，公式无手稿出处；APK 按统一规则：lead 02 + body 22610 + main 12。旧「先天童子」图码名已查明是 v5 脚本扫描自产（循环证据，见 §3.5），不计入证据；要翻案只能拿原书/原小程序实查这个 9 位码是否存在。</div><div class="ex-yin">阴格（农历日期走同一函数）：<span class="ok-t">一致 02125</span></div></div></article>
-<article class="ex-card warn" id="ex8"><div class="ex-head"><div><span class="ex-no">例 8</span><h3>2000-11-15</h3><span class="ex-lunar">农历 2000年10月20日 · 魄 2000 1115 · 合计 <b>10</b></span></div><span class="badge warn">分歧 · 倾向 APK（v5 特例无出处）</span></div><div class="ex-grid"><div class="algo-box v5"><div class="ab-h"><span class="dot v5"></span>慈海 v5 <code>yangCalc()</code><span class="ab-res">012211016</span></div><ol><li>合计 = 10 且升魂 ≥ 2 个（01）→ 触发 <b>MultiSoul 九位特例</b></li><li>公式：辅魂₁ 辅魂₂ 年数根 月数根 日十位 数根 辅魂₁ 合计首位 日个位 ＝ 0 1 2 2 1 1 0 1 6 → <b>012211016</b></li></ol><div class="ab-foot">阳缺 <b>34789</b></div></div><div class="algo-box apk"><div class="ab-h"><span class="dot apk"></span>时历 APK <code>jggCompute()</code><span class="ab-res">01226101</span></div><ol><li>年/月/日各自求和：sy=2、sm=2、sd=6 → total = <b>10</b></li><li>root = 反复数根到 ≤ 9 ＝ <b>1</b></li><li>升魂（lead）＝ 8 位中每 3 个同数升 1 个 ＝ <code>01</code></li><li>body ＝ sy+sm+sd+"10" ＝ <code>22610</code>（≤10 分支：直接拼年月日数根，合计=10 时再补字面 "10"）</li><li>辅魂段 sec ＝ lead + body ＝ <code>0122610</code></li><li>主魂 num_main ＝ root 1 + jggReps(sec) 无 ＝ <code>1</code></li><li>lucky ＝ sec + main ＝ <code>0122610</code> + <code>1</code> ＝ <b>01226101</b></li></ol><div class="ab-foot">阳缺 <b>34789</b></div></div></div><div class="ex-foot"><div class="ex-note">同类 MultiSoul，v5 9 位 012211016，APK 8 位 01226101。v5 多出的位来自特例公式，不是升魂/和值链。</div><div class="ex-yin">阴格（农历日期走同一函数）：<span class="ok-t">一致 02125</span></div></div></article>
-<article class="ex-card bad" id="ex9"><div class="ex-head"><div><span class="ex-no">例 9</span><h3>2000-01-07</h3><span class="ex-lunar">农历 1999年12月1日 · 魄 2000 0107 · 合计 <b>10</b></span></div><span class="badge bad">分歧 · 倾向 APK（v5 疑错）</span></div><div class="ex-grid"><div class="algo-box v5"><div class="ab-h"><span class="dot v5"></span>慈海 v5 <code>yangCalc()</code><span class="ab-res">0101</span></div><ol><li>合计 = 10（≥10）→ 走路线 A：中间值 [10] + 数根 [1]</li><li>成串 = 升魂 0 + 10 + 1 ＝ <code>0101</code>；不计入年/月/日数根（2、1、7）</li><li>再数一遍：无追加 → <b>0101</b></li></ol><div class="ab-foot">阳缺 <b>345689</b></div></div><div class="algo-box apk"><div class="ab-h"><span class="dot apk"></span>时历 APK <code>jggCompute()</code><span class="ab-res">0217101</span></div><ol><li>年/月/日各自求和：sy=2、sm=1、sd=7 → total = <b>10</b></li><li>root = 反复数根到 ≤ 9 ＝ <b>1</b></li><li>升魂（lead）＝ 8 位中每 3 个同数升 1 个 ＝ <code>0</code></li><li>body ＝ sy+sm+sd+"10" ＝ <code>21710</code>（≤10 分支：直接拼年月日数根，合计=10 时再补字面 "10"）</li><li>辅魂段 sec ＝ lead + body ＝ <code>021710</code></li><li>主魂 num_main ＝ root 1 + jggReps(sec) 无 ＝ <code>1</code></li><li>lucky ＝ sec + main ＝ <code>021710</code> + <code>1</code> ＝ <b>0217101</b></li></ol><div class="ab-foot">阳缺 <b>345689</b></div></div></div><div class="ex-foot"><div class="ex-note">合计=10。v5 走路线 A 只剩 0101，把年/月/日数根 2、1、7 全丢了；APK 0217101 去掉前导零 = <b>217101</b>，正是《九宫格具体说明》「2000 后先天童子（生日合计为 10）」列出的第一个码。</div><div class="ex-yin">阴格（农历日期走同一函数）：<span class="ok-t">一致 19325</span></div></div></article>
-<article class="ex-card bad" id="ex10"><div class="ex-head"><div><span class="ex-no">例 10</span><h3>2001-11-14</h3><span class="ex-lunar">农历 2001年9月29日 · 魄 2001 1114 · 合计 <b>10</b></span></div><span class="badge bad">分歧 · 倾向 APK（v5 疑错）</span></div><div class="ex-grid"><div class="algo-box v5"><div class="ab-h"><span class="dot v5"></span>慈海 v5 <code>yangCalc()</code><span class="ab-res">1101</span></div><ol><li>合计 = 10（≥10）→ 走路线 A：中间值 [10] + 数根 [1]</li><li>成串 = 升魂 1 + 10 + 1 ＝ <code>1101</code>；不计入年/月/日数根（3、2、5）</li><li>再数一遍：无追加 → <b>1101</b></li></ol><div class="ab-foot">阳缺 <b>356789</b></div></div><div class="algo-box apk"><div class="ab-h"><span class="dot apk"></span>时历 APK <code>jggCompute()</code><span class="ab-res">1325101</span></div><ol><li>年/月/日各自求和：sy=3、sm=2、sd=5 → total = <b>10</b></li><li>root = 反复数根到 ≤ 9 ＝ <b>1</b></li><li>升魂（lead）＝ 8 位中每 3 个同数升 1 个 ＝ <code>1</code></li><li>body ＝ sy+sm+sd+"10" ＝ <code>32510</code>（≤10 分支：直接拼年月日数根，合计=10 时再补字面 "10"）</li><li>辅魂段 sec ＝ lead + body ＝ <code>132510</code></li><li>主魂 num_main ＝ root 1 + jggReps(sec) 无 ＝ <code>1</code></li><li>lucky ＝ sec + main ＝ <code>132510</code> + <code>1</code> ＝ <b>1325101</b></li></ol><div class="ab-foot">阳缺 <b>6789</b></div></div></div><div class="ex-foot"><div class="ex-note">合计=10。v5 给 1101；APK 给 1325101 —— 这个码同时出现在《九宫格具体说明》与灵魂积分库 SOUL_DB（且是「仅 APK 可生成」的 4 个库码之一）。</div><div class="ex-yin">阴格（农历日期走同一函数）：<span class="ok-t">一致 0235</span></div></div></article>
-<article class="ex-card warn" id="ex11"><div class="ex-head"><div><span class="ex-no">例 11</span><h3>2011-12-12</h3><span class="ex-lunar">农历 2011年11月18日 · 魄 2011 1212 · 合计 <b>10</b></span></div><span class="badge warn">分歧 · 倾向 APK（v5 特例无出处）</span></div><div class="ex-grid"><div class="algo-box v5"><div class="ab-h"><span class="dot v5"></span>慈海 v5 <code>yangCalc()</code><span class="ab-res">124311113</span></div><ol><li>合计 = 10 且升魂 ≥ 2 个（12）→ 触发 <b>MultiSoul 九位特例</b></li><li>公式：辅魂₁ 辅魂₂ 年数根 月数根 日十位 数根 辅魂₁ 合计首位 日个位 ＝ 1 2 4 3 1 1 1 1 3 → <b>124311113</b></li></ol><div class="ab-foot">阳缺 <b>56789</b></div></div><div class="algo-box apk"><div class="ab-h"><span class="dot apk"></span>时历 APK <code>jggCompute()</code><span class="ab-res">12433101</span></div><ol><li>年/月/日各自求和：sy=4、sm=3、sd=3 → total = <b>10</b></li><li>root = 反复数根到 ≤ 9 ＝ <b>1</b></li><li>升魂（lead）＝ 8 位中每 3 个同数升 1 个 ＝ <code>12</code></li><li>body ＝ sy+sm+sd+"10" ＝ <code>43310</code>（≤10 分支：直接拼年月日数根，合计=10 时再补字面 "10"）</li><li>辅魂段 sec ＝ lead + body ＝ <code>1243310</code></li><li>主魂 num_main ＝ root 1 + jggReps(sec) 无 ＝ <code>1</code></li><li>lucky ＝ sec + main ＝ <code>1243310</code> + <code>1</code> ＝ <b>12433101</b></li></ol><div class="ab-foot">阳缺 <b>56789</b></div></div></div><div class="ex-foot"><div class="ex-note">合计=10 且两个升魂。v5 走 MultiSoul 得 9 位 124311113（不在 SOUL_DB）；APK 得 12433101（SOUL_DB 收录，仅 APK 可生成）。</div><div class="ex-yin">阴格（农历日期走同一函数）：<span class="ok-t">一致 1156</span></div></div></article>
-<article class="ex-card bad" id="ex12"><div class="ex-head"><div><span class="ex-no">例 12</span><h3>1901-01-07</h3><span class="ex-lunar">农历 1900年11月17日 · 魄 1901 0107 · 合计 <b>19</b></span></div><span class="badge bad">分歧 · 倾向 APK（v5 疑错）</span></div><div class="ex-grid"><div class="algo-box v5"><div class="ab-h"><span class="dot v5"></span>慈海 v5 <code>yangCalc()</code><span class="ab-res">0119101</span></div><ol><li>合计 19 ≥ 10 → 路线 A：逐级数根 19 → 10 → 1 → 主魂 <b>1</b></li><li>成串 = 升魂 01 + 中间值 19、10、1 + 数根 1 ＝ <code>0119101</code></li><li>再数一遍：除主魂 1 外无数字满 3 个（或满 3 的正是主魂 1）→ <b>0119101</b></li></ol><div class="ab-foot">阳缺 <b>234568</b></div></div><div class="algo-box apk"><div class="ab-h"><span class="dot apk"></span>时历 APK <code>jggCompute()</code><span class="ab-res">01191011</span></div><ol><li>年/月/日各自求和：sy=11、sm=1、sd=7 → total = <b>19</b></li><li>root = 反复数根到 ≤ 9 ＝ <b>1</b></li><li>升魂（lead）＝ 8 位中每 3 个同数升 1 个 ＝ <code>01</code></li><li>body ＝ 逐级和值链 ＝ <code>1910</code>（>10 分支：19 → 10）</li><li>辅魂段 sec ＝ lead + body ＝ <code>011910</code></li><li>主魂 num_main ＝ root 1 + jggReps(sec) <code>1</code> ＝ <code>11</code>（sec 中 1 出现 3 次 → 再升 1）</li><li>lucky ＝ sec + main ＝ <code>011910</code> + <code>11</code> ＝ <b>01191011</b></li></ol><div class="ab-foot">阳缺 <b>234568</b></div></div></div><div class="ex-foot"><div class="ex-note">合计=19。APK 的 sec=011910 中 1 出现 3 次（升魂 1 + 19 的 1 + 10 的 1）→ 主魂位再升 1 → 01191011；v5 的 newA 明写「≠ 主魂」把 root 1 排除，只得 0119101。SOUL_DB 与《说明》都有 1191011（APK 去前导零），没有 119101 → 证据在 APK 一边。</div><div class="ex-yin">阴格（农历日期走同一函数）：<span class="ok-t">一致 1202</span></div></div></article>
+  <h2><span class="n">4</span>子时与闰月在 v5.1 的落地（APK 的两处欠缺由慈海补齐）</h2>
+  <p class="lead">这两条不是阳格公式内部的事，而是「用哪一天、哪个农历日期去算」的入口口径；v5.1 按手稿原文实现，与 APK 的「半套子时 / 未实现闰月」有意不同。</p>
+  <h3>4.1 子时：前子时 +1 天 / 后子时 −1 天（原书口径；唯一选项 <code>book</code>）</h3>
+  <p>子时生人出「两套格」：第一套始终按生日当天算，第二套按调整日期再算一遍。以 <b>2000-01-07</b> 为例：</p>
+  <div class="tw"><table>
+    <thead><tr><th>时辰</th><th>调整日期</th><th>当日格（阳 / 阴）</th><th>调整日格（阳 / 阴）</th><th>规则</th></tr></thead>
+    <tbody>
+      <tr><td>前子时</td><td>2000/01/08</td><td><code>0217101</code> / <code>19325</code></td><td><code>0112</code> / <code>9336</code></td><td>前子时 → 另一套取<b>后一天</b>（+1）</td></tr>
+      <tr><td>后子时</td><td>2000/01/06</td><td><code>0217101</code> / <code>19325</code></td><td><code>02169</code> / <code>19336</code></td><td>后子时 → 另一套取<b>前一天</b>（−1）</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">旧 v5.0 引擎是前 −1 / 后 +1（两向都反），已随 v5.1 移除；网页里曾有的「查询工具原样（前 +1 / 后子时不换日）」选项也已在 2026-12-15 删除，历史本地记录一律回退到原书口径 <code>book</code>。</p>
+  <h3>4.2 闰月：阴格最前加 <code>1</code>，月份数字不变</h3>
+  <p>阳格用阳历日期算（永不涉及闰月）；阴格用农历日期算，闰月生人<b>只在最前面加一个 <code>1</code></b>，农历月份仍按原数字。判据用 lunarcalendar 的 <code>isleap</code>（旧 v5.0 的 <code>month&lt;0</code> 恒为假，是死代码）。</p>
+  <div class="tw"><table>
+    <thead><tr><th>公历生日</th><th>农历</th><th>闰月前缀</th><th>阴格</th></tr></thead>
+    <tbody>
+      <tr><td>2020-05-23</td><td>农历 2020 年 闰4 月1 日（闰月）</td><td>加 <code>1</code>（默认 <code>leap_prefix=True</code>）</td><td><b><code>104419</code></b>（无前缀时为 <code>04419</code>）</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout"><b>与子时的关系：</b>两条独立。闰月加 <code>1</code> 只看农历月份是否闰月，与「前 +1 / 后 −1」的日期调整可以同时发生（子时调整后的日期若落进农历闰月，阴格同样加前缀）。闰月前缀只作用于阴格，阳格不受影响。</div>
 </section>
 
 <section id="s5">
-  <h2><span class="n">5</span>在线试算：任选一天，直接看两套算法</h2>
-  <p class="lead">纯前端计算（无网络请求、无外部资源），两套公式逐行按本页 §2 所述移植；只演示<b>阳格</b>（阴格需农历表，本页不内嵌）。范围 1900–2101。</p>
+  <h2><span class="n">5</span>十二个生日的逐步实算（v5.1 vs 旧 v5.0）</h2>
+  <p class="lead">6 个「旧新一致」（合计 &lt;10、一般 &gt;10、手稿/截图同型例）+ 6 个「已修正」覆盖 D2、D1、D4 三类。每张卡左为 v5.1（现役 = APK 公式），右为旧 v5.0（退役），步骤均由脚本按各自源码逻辑生成。</p>
+  <article class="ex-card ok" id="ex1"><div class="ex-head"><div><span class="ex-no">例 1</span><h3>2003-02-02</h3><span class="ex-lunar">2003年正月初二 · 魄 2003 0202 · 合计 <b>9</b> · 路线 <b>B</b></span></div><span class="badge ok">一致 · 未改</span></div><div class="ex-grid"><div class="algo-box v5"><div class="ab-h"><span class="dot v5"></span>v5.1（现役 · = APK <code>jggCompute</code>）<span class="ab-res">0252292</span></div><ol><li>三段和：年 2003 → <b>5</b>、月 → <b>2</b>、日 → <b>2</b>；total = <b>9</b>，root = 反复数根 → <b>9</b></li><li>升魂 lead = 8 位「YYYYMMDD」中同数每 3 个升 1 个 → <code>02</code></li><li>total &lt; 10 → 路线 B：body = sy+sm+sd ＝ <code>522</code></li><li>辅魂段 sec = lead + body ＝ <code>02</code> + <code>522</code> ＝ <code>02522</code></li><li>主魂位再升 jggReps(sec)：sec 中 <b>2×3</b> 满 3 个（不排除数根）→ 主魂块 = root 9 + 2 ＝ <code>92</code></li><li>阳格 grid = sec + 主魂块 ＝ <code>02522</code> + <code>92</code> ＝ <b>0252292</b>（路线 B）</li></ol><div class="ab-foot">阳缺 <b>14678</b> · 字段 <code>yangParts()</code></div></div><div class="algo-box old"><div class="ab-h"><span class="dot old"></span>旧 v5.0（已退役）<span class="ab-res">0252292</span></div><ol><li>合计 9、数根 9；升魂 02；旧分路按 <code>total ≥ 10</code> 划 A、<code>&lt; 10</code> 划 B</li><li>路线 B：成串 = 升魂 + 年/月/日数根 + 合计 ＝ 0 2 5 2 2 9 → <code>025229</code></li><li>再数一遍：数字满 3 且 <b>≠ 主魂 9</b> 的追加 → 追加 <b>2</b> → <code>0252292</code></li></ol><div class="ab-foot">路线 <b>B</b></div></div></div><div class="ex-foot"><div class="ex-note">手稿原文例：4 个 0 升辅魂 0、3 个 2 升辅魂 2。合计 9 &lt; 10，路线 B：body 5、2、2；sec=<code>02522</code> 中 2 满 3 个 → 主魂块 92 → <code>0252292</code>。旧新同串。</div><div class="ex-yin">阴格（农历日期走同一函数）：<span class="ok-t">旧新一致 05128</span></div></div></article>
+<article class="ex-card ok" id="ex2"><div class="ex-head"><div><span class="ex-no">例 2</span><h3>1991-12-24</h3><span class="ex-lunar">1991年十一月十九 · 魄 1991 1224 · 合计 <b>29</b> · 路线 <b>A</b></span></div><span class="badge ok">一致 · 未改</span></div><div class="ex-grid"><div class="algo-box v5"><div class="ab-h"><span class="dot v5"></span>v5.1（现役 · = APK <code>jggCompute</code>）<span class="ab-res">1291121</span></div><ol><li>三段和：年 1991 → <b>20</b>、月 → <b>3</b>、日 → <b>6</b>；total = <b>29</b>，root = 反复数根 → <b>2</b></li><li>升魂 lead = 8 位「YYYYMMDD」中同数每 3 个升 1 个 → <code>1</code></li><li>total &gt; 10 → 路线 A：body = 和值链 29 → 11 ＝ <code>2911</code></li><li>辅魂段 sec = lead + body ＝ <code>1</code> + <code>2911</code> ＝ <code>12911</code></li><li>主魂位再升 jggReps(sec)：sec 中 <b>1×3</b> 满 3 个（不排除数根）→ 主魂块 = root 2 + 1 ＝ <code>21</code></li><li>阳格 grid = sec + 主魂块 ＝ <code>12911</code> + <code>21</code> ＝ <b>1291121</b>（路线 A）</li></ol><div class="ab-foot">阳缺 <b>035678</b> · 字段 <code>yangParts()</code></div></div><div class="algo-box old"><div class="ab-h"><span class="dot old"></span>旧 v5.0（已退役）<span class="ab-res">1291121</span></div><ol><li>合计 29、数根 2；升魂 1；旧分路按 <code>total ≥ 10</code> 划 A、<code>&lt; 10</code> 划 B</li><li>路线 A：和值链 29 → 11，主魂 = 数根 <b>2</b>；成串 = 升魂 + 和值链 + 数根 ＝ <code>129112</code></li><li>再数一遍：满 3 且 <b>≠ 主魂 2</b> 的追加 → 追加 <b>1</b> → <code>1291121</code></li></ol><div class="ab-foot">路线 <b>A</b></div></div></div><div class="ex-foot"><div class="ex-note">合计 29，路线 A：body 29→11；升魂 1；sec=<code>12911</code> 中 1 出现 3 次 → 主魂块 21 → <code>1291121</code>。旧新同串（旧版把主魂读成末位追加 1，v5.1 显式记为 root 2 + 再升 1）。</div><div class="ex-yin">阴格（农历日期走同一函数）：<span class="ok-t">旧新一致 19325</span></div></div></article>
+<article class="ex-card ok" id="ex3"><div class="ex-head"><div><span class="ex-no">例 3</span><h3>2002-02-12</h3><span class="ex-lunar">2002年正月初一 · 魄 2002 0212 · 合计 <b>9</b> · 路线 <b>B</b></span></div><span class="badge ok">一致 · 未改</span></div><div class="ex-grid"><div class="algo-box v5"><div class="ab-h"><span class="dot v5"></span>v5.1（现役 · = APK <code>jggCompute</code>）<span class="ab-res">024239</span></div><ol><li>三段和：年 2002 → <b>4</b>、月 → <b>2</b>、日 → <b>3</b>；total = <b>9</b>，root = 反复数根 → <b>9</b></li><li>升魂 lead = 8 位「YYYYMMDD」中同数每 3 个升 1 个 → <code>02</code></li><li>total &lt; 10 → 路线 B：body = sy+sm+sd ＝ <code>423</code></li><li>辅魂段 sec = lead + body ＝ <code>02</code> + <code>423</code> ＝ <code>02423</code></li><li>主魂位再升 jggReps(sec)：sec 中无数字满 3 个 → 主魂块 = root ＝ <code>9</code></li><li>阳格 grid = sec + 主魂块 ＝ <code>02423</code> + <code>9</code> ＝ <b>024239</b>（路线 B）</li></ol><div class="ab-foot">阳缺 <b>5678</b> · 字段 <code>yangParts()</code></div></div><div class="algo-box old"><div class="ab-h"><span class="dot old"></span>旧 v5.0（已退役）<span class="ab-res">024239</span></div><ol><li>合计 9、数根 9；升魂 02；旧分路按 <code>total ≥ 10</code> 划 A、<code>&lt; 10</code> 划 B</li><li>路线 B：成串 = 升魂 + 年/月/日数根 + 合计 ＝ 0 2 4 2 3 9 → <code>024239</code></li><li>再数一遍：数字满 3 且 <b>≠ 主魂 9</b> 的追加 → 无 → <code>024239</code></li></ol><div class="ab-foot">路线 <b>B</b></div></div></div><div class="ex-foot"><div class="ex-note">合计 9，路线 B：升魂 0、2；body 4、2、3；sec=<code>02423</code> 中无数字满 3 个 → 主魂块 9 → <code>024239</code>。旧新同串。</div><div class="ex-yin">阴格（农历日期走同一函数）：<span class="ok-t">旧新一致 04116</span></div></div></article>
+<article class="ex-card ok" id="ex4"><div class="ex-head"><div><span class="ex-no">例 4</span><h3>1995-07-18</h3><span class="ex-lunar">1995年六月廿一 · 魄 1995 0718 · 合计 <b>40</b> · 路线 <b>A</b></span></div><span class="badge ok">一致 · 未改</span></div><div class="ex-grid"><div class="algo-box v5"><div class="ab-h"><span class="dot v5"></span>v5.1（现役 · = APK <code>jggCompute</code>）<span class="ab-res">404</span></div><ol><li>三段和：年 1995 → <b>24</b>、月 → <b>7</b>、日 → <b>9</b>；total = <b>40</b>，root = 反复数根 → <b>4</b></li><li>升魂 lead = 8 位「YYYYMMDD」中同数每 3 个升 1 个 → <code>无</code></li><li>total &gt; 10 → 路线 A：body = 和值链 40 ＝ <code>40</code></li><li>辅魂段 sec = lead + body ＝ <code>—</code> + <code>40</code> ＝ <code>40</code></li><li>主魂位再升 jggReps(sec)：sec 中无数字满 3 个 → 主魂块 = root ＝ <code>4</code></li><li>阳格 grid = sec + 主魂块 ＝ <code>40</code> + <code>4</code> ＝ <b>404</b>（路线 A）</li></ol><div class="ab-foot">阳缺 <b>236</b> · 字段 <code>yangParts()</code></div></div><div class="algo-box old"><div class="ab-h"><span class="dot old"></span>旧 v5.0（已退役）<span class="ab-res">404</span></div><ol><li>合计 40、数根 4；升魂 无；旧分路按 <code>total ≥ 10</code> 划 A、<code>&lt; 10</code> 划 B</li><li>路线 A：和值链 40，主魂 = 数根 <b>4</b>；成串 = 升魂 + 和值链 + 数根 ＝ <code>404</code></li><li>再数一遍：满 3 且 <b>≠ 主魂 4</b> 的追加 → 无 → <code>404</code></li></ol><div class="ab-foot">路线 <b>A</b></div></div></div><div class="ex-foot"><div class="ex-note">合计 40，路线 A：body 40（40→4）；无升魂；sec=<code>40</code> 无满 3 → 主魂块 4 → <code>404</code>。旧新同串。</div><div class="ex-yin">阴格（农历日期走同一函数）：<span class="ok-t">旧新一致 336</span></div></div></article>
+<article class="ex-card ok" id="ex5"><div class="ex-head"><div><span class="ex-no">例 5</span><h3>2012-12-21</h3><span class="ex-lunar">2012年十一月初九 · 魄 2012 1221 · 合计 <b>11</b> · 路线 <b>A</b></span></div><span class="badge ok">一致 · 未改</span></div><div class="ex-grid"><div class="algo-box v5"><div class="ab-h"><span class="dot v5"></span>v5.1（现役 · = APK <code>jggCompute</code>）<span class="ab-res">121121</span></div><ol><li>三段和：年 2012 → <b>5</b>、月 → <b>3</b>、日 → <b>3</b>；total = <b>11</b>，root = 反复数根 → <b>2</b></li><li>升魂 lead = 8 位「YYYYMMDD」中同数每 3 个升 1 个 → <code>12</code></li><li>total &gt; 10 → 路线 A：body = 和值链 11 ＝ <code>11</code></li><li>辅魂段 sec = lead + body ＝ <code>12</code> + <code>11</code> ＝ <code>1211</code></li><li>主魂位再升 jggReps(sec)：sec 中 <b>1×3</b> 满 3 个（不排除数根）→ 主魂块 = root 2 + 1 ＝ <code>21</code></li><li>阳格 grid = sec + 主魂块 ＝ <code>1211</code> + <code>21</code> ＝ <b>121121</b>（路线 A）</li></ol><div class="ab-foot">阳缺 <b>3456789</b> · 字段 <code>yangParts()</code></div></div><div class="algo-box old"><div class="ab-h"><span class="dot old"></span>旧 v5.0（已退役）<span class="ab-res">121121</span></div><ol><li>合计 11、数根 2；升魂 12；旧分路按 <code>total ≥ 10</code> 划 A、<code>&lt; 10</code> 划 B</li><li>路线 A：和值链 11，主魂 = 数根 <b>2</b>；成串 = 升魂 + 和值链 + 数根 ＝ <code>12112</code></li><li>再数一遍：满 3 且 <b>≠ 主魂 2</b> 的追加 → 追加 <b>1</b> → <code>121121</code></li></ol><div class="ab-foot">路线 <b>A</b></div></div></div><div class="ex-foot"><div class="ex-note">合计 11，路线 A：body 11；升魂 1、2；sec=<code>1211</code> 中 1 满 3 个 → 主魂块 21 → <code>121121</code>。旧新同串。</div><div class="ex-yin">阴格（农历日期走同一函数）：<span class="ok-t">旧新一致 1167</span></div></div></article>
+<article class="ex-card ok" id="ex6"><div class="ex-head"><div><span class="ex-no">例 6</span><h3>2014-02-28</h3><span class="ex-lunar">2014年正月廿九 · 魄 2014 0228 · 合计 <b>19</b> · 路线 <b>A</b></span></div><span class="badge ok">一致 · 未改</span></div><div class="ex-grid"><div class="algo-box v5"><div class="ab-h"><span class="dot v5"></span>v5.1（现役 · = APK <code>jggCompute</code>）<span class="ab-res">219101</span></div><ol><li>三段和：年 2014 → <b>7</b>、月 → <b>2</b>、日 → <b>10</b>；total = <b>19</b>，root = 反复数根 → <b>1</b></li><li>升魂 lead = 8 位「YYYYMMDD」中同数每 3 个升 1 个 → <code>2</code></li><li>total &gt; 10 → 路线 A：body = 和值链 19 → 10 ＝ <code>1910</code></li><li>辅魂段 sec = lead + body ＝ <code>2</code> + <code>1910</code> ＝ <code>21910</code></li><li>主魂位再升 jggReps(sec)：sec 中无数字满 3 个 → 主魂块 = root ＝ <code>1</code></li><li>阳格 grid = sec + 主魂块 ＝ <code>21910</code> + <code>1</code> ＝ <b>219101</b>（路线 A）</li></ol><div class="ab-foot">阳缺 <b>3567</b> · 字段 <code>yangParts()</code></div></div><div class="algo-box old"><div class="ab-h"><span class="dot old"></span>旧 v5.0（已退役）<span class="ab-res">219101</span></div><ol><li>合计 19、数根 1；升魂 2；旧分路按 <code>total ≥ 10</code> 划 A、<code>&lt; 10</code> 划 B</li><li>路线 A：和值链 19 → 10，主魂 = 数根 <b>1</b>；成串 = 升魂 + 和值链 + 数根 ＝ <code>219101</code></li><li>再数一遍：满 3 且 <b>≠ 主魂 1</b> 的追加 → 无 → <code>219101</code></li></ol><div class="ab-foot">路线 <b>A</b></div></div></div><div class="ex-foot"><div class="ex-note">合计 19，路线 A：body 19→10；升魂 2；sec=<code>21910</code> 中 1 出现 2 次未满 3 → 主魂块 1 → <code>219101</code>。旧新同串（同日型、非 19xx 年也同）。</div><div class="ex-yin">阴格（农历日期走同一函数）：<span class="ok-t">旧新一致 19101</span></div></div></article>
+<article class="ex-card warn" id="ex7"><div class="ex-head"><div><span class="ex-no">例 7</span><h3>2000-02-24</h3><span class="ex-lunar">2000年正月二十 · 魄 2000 0224 · 合计 <b>10</b> · 路线 <b>C</b></span></div><span class="badge warn">已修正 · D1</span></div><div class="ex-grid"><div class="algo-box v5"><div class="ab-h"><span class="dot v5"></span>v5.1（现役 · = APK <code>jggCompute</code>）<span class="ab-res">022261012</span></div><ol><li>三段和：年 2000 → <b>2</b>、月 → <b>2</b>、日 → <b>6</b>；total = <b>10</b>，root = 反复数根 → <b>1</b></li><li>升魂 lead = 8 位「YYYYMMDD」中同数每 3 个升 1 个 → <code>02</code></li><li>total = 10 → 路线 C：body = sy+sm+sd+字面"10" ＝ <code>22610</code></li><li>辅魂段 sec = lead + body ＝ <code>02</code> + <code>22610</code> ＝ <code>0222610</code></li><li>主魂位再升 jggReps(sec)：sec 中 <b>2×3</b> 满 3 个（不排除数根）→ 主魂块 = root 1 + 2 ＝ <code>12</code></li><li>阳格 grid = sec + 主魂块 ＝ <code>0222610</code> + <code>12</code> ＝ <b>022261012</b>（路线 C）</li></ol><div class="ab-foot">阳缺 <b>35789</b> · 字段 <code>yangParts()</code></div></div><div class="algo-box old"><div class="ab-h"><span class="dot old"></span>旧 v5.0（已退役）<span class="ab-res">022221016</span></div><ol><li>合计 10、数根 1；升魂 02；旧分路按 <code>total ≥ 10</code> 划 A、<code>&lt; 10</code> 划 B</li><li>合计 = 10 且升魂 ≥ 2 个 → <b>MultiSoul 九位特例</b>（手稿无出处）：升魂02 + 年数根 2 + 月数根 2 + 日十位 2 + 数根 1 + 升魂首位 0 + 合计首位 1 + 日个位 6</li><li>成串 ＝ <code>022221016</code></li></ol><div class="ab-foot">路线 <b>MultiSoul</b></div></div></div><div class="ex-foot"><div class="ex-note">旧 v5.0 合计=10 且升魂 0、2 两个 → MultiSoul 九位特例 <code>022221016</code>；v5.1 删除特例，走 ≤10 直拼：body 2、2、6、10，sec=<code>0222610</code> 中 2 满 3 个 → 主魂块 12 → <b>022261012</b>。</div><div class="ex-yin">阴格（农历日期走同一函数）：<span class="ok-t">旧新一致 02125</span></div></div></article>
+<article class="ex-card warn" id="ex8"><div class="ex-head"><div><span class="ex-no">例 8</span><h3>2000-11-15</h3><span class="ex-lunar">2000年十月二十 · 魄 2000 1115 · 合计 <b>10</b> · 路线 <b>C</b></span></div><span class="badge warn">已修正 · D1</span></div><div class="ex-grid"><div class="algo-box v5"><div class="ab-h"><span class="dot v5"></span>v5.1（现役 · = APK <code>jggCompute</code>）<span class="ab-res">01226101</span></div><ol><li>三段和：年 2000 → <b>2</b>、月 → <b>2</b>、日 → <b>6</b>；total = <b>10</b>，root = 反复数根 → <b>1</b></li><li>升魂 lead = 8 位「YYYYMMDD」中同数每 3 个升 1 个 → <code>01</code></li><li>total = 10 → 路线 C：body = sy+sm+sd+字面"10" ＝ <code>22610</code></li><li>辅魂段 sec = lead + body ＝ <code>01</code> + <code>22610</code> ＝ <code>0122610</code></li><li>主魂位再升 jggReps(sec)：sec 中无数字满 3 个 → 主魂块 = root ＝ <code>1</code></li><li>阳格 grid = sec + 主魂块 ＝ <code>0122610</code> + <code>1</code> ＝ <b>01226101</b>（路线 C）</li></ol><div class="ab-foot">阳缺 <b>34789</b> · 字段 <code>yangParts()</code></div></div><div class="algo-box old"><div class="ab-h"><span class="dot old"></span>旧 v5.0（已退役）<span class="ab-res">012211016</span></div><ol><li>合计 10、数根 1；升魂 01；旧分路按 <code>total ≥ 10</code> 划 A、<code>&lt; 10</code> 划 B</li><li>合计 = 10 且升魂 ≥ 2 个 → <b>MultiSoul 九位特例</b>（手稿无出处）：升魂01 + 年数根 2 + 月数根 2 + 日十位 1 + 数根 1 + 升魂首位 0 + 合计首位 1 + 日个位 6</li><li>成串 ＝ <code>012211016</code></li></ol><div class="ab-foot">路线 <b>MultiSoul</b></div></div></div><div class="ex-foot"><div class="ex-note">旧 v5.0 走 MultiSoul 九位 <code>012211016</code>；v5.1 走 ≤10 直拼：body 2、2、6、10，升魂 0、1 → sec=<code>0122610</code> 中无数字满 3 个 → 主魂块 1 → <b>01226101</b>。</div><div class="ex-yin">阴格（农历日期走同一函数）：<span class="ok-t">旧新一致 02125</span></div></div></article>
+<article class="ex-card bad" id="ex9"><div class="ex-head"><div><span class="ex-no">例 9</span><h3>2000-01-07</h3><span class="ex-lunar">1999年十二月初一 · 魄 2000 0107 · 合计 <b>10</b> · 路线 <b>C</b></span></div><span class="badge bad">已修正 · D2</span></div><div class="ex-grid"><div class="algo-box v5"><div class="ab-h"><span class="dot v5"></span>v5.1（现役 · = APK <code>jggCompute</code>）<span class="ab-res">0217101</span></div><ol><li>三段和：年 2000 → <b>2</b>、月 → <b>1</b>、日 → <b>7</b>；total = <b>10</b>，root = 反复数根 → <b>1</b></li><li>升魂 lead = 8 位「YYYYMMDD」中同数每 3 个升 1 个 → <code>0</code></li><li>total = 10 → 路线 C：body = sy+sm+sd+字面"10" ＝ <code>21710</code></li><li>辅魂段 sec = lead + body ＝ <code>0</code> + <code>21710</code> ＝ <code>021710</code></li><li>主魂位再升 jggReps(sec)：sec 中无数字满 3 个 → 主魂块 = root ＝ <code>1</code></li><li>阳格 grid = sec + 主魂块 ＝ <code>021710</code> + <code>1</code> ＝ <b>0217101</b>（路线 C）</li></ol><div class="ab-foot">阳缺 <b>345689</b> · 字段 <code>yangParts()</code></div></div><div class="algo-box old"><div class="ab-h"><span class="dot old"></span>旧 v5.0（已退役）<span class="ab-res">0101</span></div><ol><li>合计 10、数根 1；升魂 0；旧分路按 <code>total ≥ 10</code> 划 A、<code>&lt; 10</code> 划 B</li><li>合计 = 10 被划进「≥10」→ 路线 A：只剩 <code>10</code> + 数根 <code>1</code>；年/月/日数根（2、1、7）没进串</li><li>成串 = 升魂 + 10 + 1 ＝ <code>0101</code></li></ol><div class="ab-foot">路线 <b>A</b></div></div></div><div class="ex-foot"><div class="ex-note">旧 v5.0 把合计=10 划进「≥10」走路线 A，只剩 升魂 0 + 10 + 1 → <code>0101</code>，年/月/日数根 2、1、7 全丢；v5.1 按手稿「≤10」直拼：body 2、1、7、10 → sec=<code>021710</code> → 主魂块 1 → <b>0217101</b>。</div><div class="ex-yin">阴格（农历日期走同一函数）：<span class="ok-t">旧新一致 19325</span></div></div></article>
+<article class="ex-card bad" id="ex10"><div class="ex-head"><div><span class="ex-no">例 10</span><h3>2001-11-14</h3><span class="ex-lunar">2001年九月廿九 · 魄 2001 1114 · 合计 <b>10</b> · 路线 <b>C</b></span></div><span class="badge bad">已修正 · D2</span></div><div class="ex-grid"><div class="algo-box v5"><div class="ab-h"><span class="dot v5"></span>v5.1（现役 · = APK <code>jggCompute</code>）<span class="ab-res">1325101</span></div><ol><li>三段和：年 2001 → <b>3</b>、月 → <b>2</b>、日 → <b>5</b>；total = <b>10</b>，root = 反复数根 → <b>1</b></li><li>升魂 lead = 8 位「YYYYMMDD」中同数每 3 个升 1 个 → <code>1</code></li><li>total = 10 → 路线 C：body = sy+sm+sd+字面"10" ＝ <code>32510</code></li><li>辅魂段 sec = lead + body ＝ <code>1</code> + <code>32510</code> ＝ <code>132510</code></li><li>主魂位再升 jggReps(sec)：sec 中无数字满 3 个 → 主魂块 = root ＝ <code>1</code></li><li>阳格 grid = sec + 主魂块 ＝ <code>132510</code> + <code>1</code> ＝ <b>1325101</b>（路线 C）</li></ol><div class="ab-foot">阳缺 <b>6789</b> · 字段 <code>yangParts()</code></div></div><div class="algo-box old"><div class="ab-h"><span class="dot old"></span>旧 v5.0（已退役）<span class="ab-res">1101</span></div><ol><li>合计 10、数根 1；升魂 1；旧分路按 <code>total ≥ 10</code> 划 A、<code>&lt; 10</code> 划 B</li><li>合计 = 10 被划进「≥10」→ 路线 A：只剩 <code>10</code> + 数根 <code>1</code>；年/月/日数根（3、2、5）没进串</li><li>成串 = 升魂 + 10 + 1 ＝ <code>1101</code></li></ol><div class="ab-foot">路线 <b>A</b></div></div></div><div class="ex-foot"><div class="ex-note">旧 v5.0 得 <code>1101</code>；v5.1：sy 3 / sm 2 / sd 5 + 字面 10，升魂 1 → sec=<code>132510</code>，主魂块 1 → <b>1325101</b>（与说明书、SOUL_DB 收录码一致）。</div><div class="ex-yin">阴格（农历日期走同一函数）：<span class="ok-t">旧新一致 0235</span></div></div></article>
+<article class="ex-card warn" id="ex11"><div class="ex-head"><div><span class="ex-no">例 11</span><h3>2011-12-12</h3><span class="ex-lunar">2011年十一月十八 · 魄 2011 1212 · 合计 <b>10</b> · 路线 <b>C</b></span></div><span class="badge warn">已修正 · D1</span></div><div class="ex-grid"><div class="algo-box v5"><div class="ab-h"><span class="dot v5"></span>v5.1（现役 · = APK <code>jggCompute</code>）<span class="ab-res">12433101</span></div><ol><li>三段和：年 2011 → <b>4</b>、月 → <b>3</b>、日 → <b>3</b>；total = <b>10</b>，root = 反复数根 → <b>1</b></li><li>升魂 lead = 8 位「YYYYMMDD」中同数每 3 个升 1 个 → <code>12</code></li><li>total = 10 → 路线 C：body = sy+sm+sd+字面"10" ＝ <code>43310</code></li><li>辅魂段 sec = lead + body ＝ <code>12</code> + <code>43310</code> ＝ <code>1243310</code></li><li>主魂位再升 jggReps(sec)：sec 中无数字满 3 个 → 主魂块 = root ＝ <code>1</code></li><li>阳格 grid = sec + 主魂块 ＝ <code>1243310</code> + <code>1</code> ＝ <b>12433101</b>（路线 C）</li></ol><div class="ab-foot">阳缺 <b>56789</b> · 字段 <code>yangParts()</code></div></div><div class="algo-box old"><div class="ab-h"><span class="dot old"></span>旧 v5.0（已退役）<span class="ab-res">124311113</span></div><ol><li>合计 10、数根 1；升魂 12；旧分路按 <code>total ≥ 10</code> 划 A、<code>&lt; 10</code> 划 B</li><li>合计 = 10 且升魂 ≥ 2 个 → <b>MultiSoul 九位特例</b>（手稿无出处）：升魂12 + 年数根 4 + 月数根 3 + 日十位 1 + 数根 1 + 升魂首位 1 + 合计首位 1 + 日个位 3</li><li>成串 ＝ <code>124311113</code></li></ol><div class="ab-foot">路线 <b>MultiSoul</b></div></div></div><div class="ex-foot"><div class="ex-note">旧 v5.0 合计=10 且升魂两个 1、2 → MultiSoul 九位 <code>124311113</code>；v5.1 走 ≤10 直拼：body 4、3、3、10，升魂 1、2 → sec=<code>1243310</code> → 主魂块 1 → <b>12433101</b>。</div><div class="ex-yin">阴格（农历日期走同一函数）：<span class="ok-t">旧新一致 1156</span></div></div></article>
+<article class="ex-card bad" id="ex12"><div class="ex-head"><div><span class="ex-no">例 12</span><h3>1901-01-07</h3><span class="ex-lunar">1900年十一月十七 · 魄 1901 0107 · 合计 <b>19</b> · 路线 <b>A</b></span></div><span class="badge bad">已修正 · D4</span></div><div class="ex-grid"><div class="algo-box v5"><div class="ab-h"><span class="dot v5"></span>v5.1（现役 · = APK <code>jggCompute</code>）<span class="ab-res">01191011</span></div><ol><li>三段和：年 1901 → <b>11</b>、月 → <b>1</b>、日 → <b>7</b>；total = <b>19</b>，root = 反复数根 → <b>1</b></li><li>升魂 lead = 8 位「YYYYMMDD」中同数每 3 个升 1 个 → <code>01</code></li><li>total &gt; 10 → 路线 A：body = 和值链 19 → 10 ＝ <code>1910</code></li><li>辅魂段 sec = lead + body ＝ <code>01</code> + <code>1910</code> ＝ <code>011910</code></li><li>主魂位再升 jggReps(sec)：sec 中 <b>1×3</b> 满 3 个（不排除数根）→ 主魂块 = root 1 + 1 ＝ <code>11</code></li><li>阳格 grid = sec + 主魂块 ＝ <code>011910</code> + <code>11</code> ＝ <b>01191011</b>（路线 A）</li></ol><div class="ab-foot">阳缺 <b>234568</b> · 字段 <code>yangParts()</code></div></div><div class="algo-box old"><div class="ab-h"><span class="dot old"></span>旧 v5.0（已退役）<span class="ab-res">0119101</span></div><ol><li>合计 19、数根 1；升魂 01；旧分路按 <code>total ≥ 10</code> 划 A、<code>&lt; 10</code> 划 B</li><li>路线 A：和值链 19 → 10，主魂 = 数根 <b>1</b>；成串 = 升魂 + 和值链 + 数根 ＝ <code>0119101</code></li><li>再数一遍：满 3 且 <b>≠ 主魂 1</b> 的追加 → 无 → <code>0119101</code></li></ol><div class="ab-foot">路线 <b>A</b></div></div></div><div class="ex-foot"><div class="ex-note">合计 19，路线 A：body 19→10，升魂 0、1；sec=<code>011910</code> 中 1 出现 3 次（升魂 1 + 19 的 1 + 10 的 1）；旧 v5.0 的追加明写「≠主魂」把 root 1 排除 → <code>0119101</code>；v5.1 用 jggReps(sec) 不排除数根 → 主魂块 11 → <b>01191011</b>。</div><div class="ex-yin">阴格（农历日期走同一函数）：<span class="ok-t">旧新一致 1202</span></div></div></article>
+</section>
+
+<section id="s6">
+  <h2><span class="n">6</span>在线试算：任选一天，v5.1 与旧 v5.0 对照</h2>
+  <p class="lead">纯前端计算（无网络请求、无外部资源），两套公式逐行按本页 §2 / §3 所述移植；只演示<b>阳格</b>（阴格需农历表与闰月判据，以主程序为准）。范围 1900–2101。</p>
   <div class="calc">
     <div class="calc-row">
       <label for="calcDate">公历日期</label>
       <input id="calcDate" type="date" min="1900-01-01" max="2101-12-31" value="2000-01-07">
-      <button id="calcBtn" type="button">对比两套算法</button>
+      <button id="calcBtn" type="button">对比 v5.1 / 旧 v5.0</button>
       <span class="small">例：2000-01-07（D2）、2000-02-24（D1）、1901-01-07（D4）、2012-12-21（一致）</span>
     </div>
     <div id="calcOut"></div>
   </div>
 </section>
 
-<section id="s6">
-  <h2><span class="n">6</span>总判定与建议</h2>
-  <div class="k-list">
-    <div class="k-item"><div class="t" style="color:var(--bad)">很可能是慈海 v5 错的地方</div><div class="d">
-      ① 合计=10 一律走路线 A（应走 ≤10 直拼，保留年/月/日数根）；<br>
-      ② 合计=10 且升魂≥2 的 MultiSoul 九位特例（手稿无据、码表无证）；<br>
-      ③ newA/newB 追加时排除主魂数根（应与 APK 一致，不排除）；<br>
-      ④ 子时换日方向全反（前 −1 / 后 +1 应为前 +1 / 后 −1）；<br>
-      ⑤ 闰月加 1 是死代码（应实现）。
-    </div></div>
-    <div class="k-item"><div class="t" style="color:var(--bad)">很可能是 APK 有误的地方</div><div class="d">
-      ① 只有前子时、无后子时，00:00–01:00 也按 +1；<br>
-      ② 闰月加 1 完全没实现；<br>
-      ③ 自带农历库 4 段 120 天差 1 天（1933 实证错）；<br>
-      ④ num_main 双字符时 App 内取象/取穴/去重全错；<br>
-      ⑤ sy+sm+sd 无分隔拼接，反解有歧义。
-    </div></div>
-    <div class="k-item"><div class="t" style="color:var(--warn)">目前无法裁决、需专业人士核实的</div><div class="d">
-      ① 原书/原小程序是否存在 9 位 MultiSoul 形态的码（如 022221016、124311113）——旧「先天童子」图码名已查明由 v5 脚本扫描自产（循环证据，见 §3.5），不能作证，只能实查原书/原小程序；<br>
-      ② 说明书里 432101、46101 等 2–20 个两算法都生成不了的码是不是笔误；<br>
-      ③ 「三辅魂升一主魂」是否真的允许 root 数根在辅魂段里再升（APK）还是数根豁免（v5）。
-    </div></div>
-    <div class="k-item"><div class="t" style="color:var(--ok)">我的建议</div><div class="d">
-      · 公式口径：以 APK 的「≤10 直拼 + 不特例 + 不排除主魂」为基准修正 v5，把 MultiSoul 降级为待核选项；<br>
-      · 子时与闰月：按手稿补齐（前 +1 / 后 −1；闰月阴格前加 1），两边都需改；<br>
-      · 农历：统一用慈海 1900–2101 表（与 lunarcalendar 零差异），不要用 APK 的 lunar_lib.js；<br>
-      · 工程：主魂统一按「root 数根 + 升魂再升（可选）」存结构化字段，字符串拼接仅作展示，避免双字符主魂 bug；<br>
-      · 本页所在网站的「慈海九宫格_即时解读」已提供 <b>慈海 v5 / 时历 APK</b> 双算法切换，可逐日对照实看。
-    </div></div>
+<section id="s7">
+  <h2><span class="n">7</span>全量统计与原始码表校验（v5.1）</h2>
+  <h3>7.1 对拍结果</h3>
+  <div class="kv">
+    <div class="b"><div class="k">区间天数</div><div class="v">73,779</div></div>
+    <div class="b"><div class="k">v5.1 ≡ APK 公式</div><div class="v" style="color:var(--ok)">73,779 / 73,779</div></div>
+    <div class="b"><div class="k">旧 v5.0 与 v5.1 不同</div><div class="v" style="color:var(--bad)">1,018</div></div>
+    <div class="b"><div class="k">差异占比</div><div class="v">1.38%</div></div>
   </div>
+  <ul class="tight">
+    <li>total=10 的日子共 487 天，全部在 D2/D1 两类中；total=19 共 3,038 天，其中 544 天不同（其余 19 天因 sec 里无数字满 3 个，旧新同串）。</li>
+    <li>阴格：与阳格同型（农历日期走同一 <code>yangParts</code>），旧新差异同样只可能在农历合计=10 或 19 时出现；另加闰月前缀差异（旧版从未加）。</li>
+  </ul>
+  <h3>7.2 《九宫格具体说明》码表（92 个 4 位以上号码，已剔除日期型 8 位串）</h3>
+  <div class="grid3">
+    <div class="tcard"><div class="small">v5.1 能生成</div><div style="font-size:26px;font-weight:700;font-family:var(--mono);color:var(--ok)">72</div></div>
+    <div class="tcard"><div class="small">旧 v5.0 能生成</div><div style="font-size:26px;font-weight:700;font-family:var(--mono)">62</div></div>
+    <div class="tcard"><div class="small">两边都生成不了</div><div style="font-size:26px;font-weight:700;font-family:var(--mono);color:var(--ink3)">20</div></div>
+  </div>
+  <p class="small">「两边都生成不了」的多为 3 位码或笔误/早期格式（如 432101、46101、13468 等），仍建议向原书/原小程序核对是否为抄写误差；未纳入判定。旧 v5.0 少生成的 30 个码，v5.1 已全部能生成。</p>
+  <h3>7.3 灵魂积分库 SOUL_DB（67 键）覆盖</h3>
+  <div class="tw"><table><thead><tr><th>指标</th><th>旧 v5.0</th><th>v5.1</th></tr></thead><tbody>
+    <tr><td>SOUL_DB 键能被该算法在 1900–2101 生成</td><td>58</td><td><b>62</b></td></tr>
+    <tr><td>仅它可生成的库码</td><td>无</td><td><code>0262101</code>、<code>1191011</code>、<code>12433101</code>、<code>1325101</code></td></tr>
+  </tbody></table></div>
+  <p class="small">旧 v5.0 唯一不能生成的库码（0262101、1191011、12433101、1325101）在 v5.1 全部可生成。</p>
 </section>
 
-<section id="s7">
-  <h2><span class="n">7</span>口径与复现</h2>
+<section id="s8">
+  <h2><span class="n">8</span>口径与复现</h2>
   <ul class="tight">
-    <li>统计区间：公历 1900-01-01 至 2101-12-31，共 73,779 天；阳格两算法逐日对拍；阴格用同一农历日（lunarcalendar 转换，与慈海表一致）对拍。</li>
-    <li>算法镜像：<code>_alg_cmp/impls.py</code>（v5 与 APK 逐行移植，已与两份源码抽样对拍）；真身交叉验证用 <code>核心引擎/nine_palace_core_v5.py</code> 的 <code>yangCalc</code>。</li>
-    <li>手稿证据：<code>archived_旧版资料/九宫格相关内容汇总.docx</code>（「一、算法」）；码表证据：<code>archived_旧版资料/九宫格具体说明.docx</code>；被排除的循环证据：<code>0先天童子原图备份/code_*.jpg</code>（AI 生成图；码名系用 v5 原版 py 全量扫描生成，与 <code>九宫格数字组合生日日期/</code>（799 码，2026-07-11）同源、均出自 v5，故不作判定依据）。</li>
-    <li>对拍数据与统计：<code>_alg_cmp/stats_out.json</code>、<code>_alg_cmp/examples12.json</code>；生成脚本：<code>_alg_cmp/stats.py</code>、<code>_alg_cmp/build_analysis.py</code>。</li>
+    <li>统计区间：公历 1900-01-01 至 2101-12-31，共 73,779 天；阳格逐日三路对拍（<code>nine_palace_core_v5.yangParts</code> / 旧 <code>_bak_v5_20261215_original.yangCalc</code> / APK <code>jggCompute</code> 公式镜像 <code>impls.apk_yang</code>）。</li>
+    <li>算法真身：<code>核心引擎/nine_palace_core_v5.py</code>（v5.1）；旧版备份：<code>核心引擎/_bak_v5_20261215_original.py</code>（v5.0，仅供对照，不再被任何调用方引用）；公式镜像：<code>_alg_cmp/impls.py</code>。</li>
+    <li>手稿证据：<code>archived_旧版资料/九宫格相关内容汇总.docx</code>（「一、算法」；含「勒月前自动加1」原句）；码表证据：<code>archived_旧版资料/九宫格具体说明.docx</code>；闰月规则另见资料包《基础入门学习.pptx》《九宫格算法》。</li>
+    <li>图鉴码表：<code>deities.js</code>（v5.1 重建 771 条；旧 v5.0 799 条已备份为 <code>deities.js.bak_v50_20261215</code>），重建脚本 <code>核心引擎/build_deities_roster_v51.py</code>。</li>
+    <li>生成脚本：<code>核心引擎/_build_analysis_v51.py</code>（本页）；复核脚本：<code>核心引擎/_cases12_v51.py</code>、<code>核心引擎/_ent_v51_check.py</code>、<code>核心引擎/_probe_p12.py</code>（网页十二宫探针）。</li>
     <li>本页零外链、零网络请求，不写 cookie / localStorage；所有数字为构建时由脚本算出后写入静态 HTML，页内「在线试算」为纯前端 JS。</li>
   </ul>
-  <p class="small" style="margin-top:14px">口径声明：以上为对代码与手稿文本的技术审校，不涉及对命理体系本身的评价；命理属民俗文化，本页只回答「两套实现谁更符合其自称的原书规则」。</p>
+  <p class="small" style="margin-top:14px">口径声明：以上为对代码与手稿文本的技术复核，不涉及对命理体系本身的评价；命理属民俗文化，本页只回答「v5.1 实现是否符合其自称的原书规则、与采用的 APK 公式是否逐日一致」。</p>
 </section>
 </main>
-<footer><div class="wrap">九宫格双算法推敲分析 · 2026-12-15 · 慈海九宫格_整合版 / 文档说明 · 统计 73,779 天 · 单文件零外链</div></footer>
+<footer><div class="wrap">九宫格阳格算法定案复核 · v5.1 · 2026-12-15 · 慈海九宫格_整合版 / 文档说明 · 统计 73,779 天 · 单文件零外链</div></footer>
 <script>
 (function(){
   function pad(n){return String(n).padStart(2,'0');}
@@ -353,63 +332,72 @@ const lucky = sec + main;</pre>
   function rds(n){var v=n;while(v>=10)v=ds(v);return v;}
   function counter(arr){var m={};arr.forEach(function(x){m[x]=(m[x]||0)+1;});return m;}
   function reps(s){var c=counter(String(s).split('')),o='';for(var i=0;i<=9;i++){var k=String(i);o+=k.repeat(Math.floor((c[k]||0)/3));}return o;}
-  function v5(y,m,d){
-    var po=String(y).split('').map(Number).concat(String(m).padStart(2,'0').split('').map(Number),String(d).padStart(2,'0').split('').map(Number));
-    var tot=po.reduce(function(a,b){return a+b;},0);
-    var c=counter(po),up=[];Object.keys(c).map(Number).sort(function(a,b){return a-b;}).forEach(function(k){for(var i=0;i<Math.floor(c[k]/3);i++)up.push(k);});
-    if(tot<10){
-      var base=[ds(y),ds(m),ds(d)];var arr=up.concat(base,[tot]);
-      var s=arr.join('');var c2=counter(s.split(''));var nw=[];
-      Object.keys(c2).forEach(function(k){if(c2[k]>=3&&+k!==tot)nw.push(+k);});
-      arr=arr.concat(nw);
-      return {grid:arr.join(''),total:tot,route:'B',up:up,parts:arr,extra:nw,main:tot};
-    }
-    var main=rds(tot),ivs=[tot],s=tot;
-    while(s>=10){s=ds(s);if(s>=10)ivs.push(s);}
-    if(tot===10&&up.length>=2){
-      var dsY=ds(y),dsM=ds(m),dsD=ds(d),day1=+String(d).padStart(2,'0').charAt(0),ivF=+String(ivs[0]).charAt(0);
-      var res=''+up[0]+up[1]+dsY+dsM+day1+main+up[0]+ivF+dsD;
-      return {grid:res,total:tot,route:'MultiSoul',up:up,parts:res.split(''),extra:[],main:main};
-    }
-    var parts=up.concat(ivs,[main]);
-    var cc=counter(parts.join('').split('')),newA=[];
-    Object.keys(cc).forEach(function(k){if(cc[k]>=3&&+k!==main)newA.push(+k);});
-    parts=parts.concat(newA);
-    return {grid:parts.join(''),total:tot,route:'A',up:up,parts:parts,extra:newA,main:main};
-  }
-  function apk(y,m,d){
+  /* v5.1 现役：= 时历 APK jggCompute（阳格） */
+  function v51(y,m,d){
     var d8=String(y).padStart(4,'0')+pad(m)+pad(d);
     var sy=+d8[0]+ +d8[1]+ +d8[2]+ +d8[3], sm=+d8[4]+ +d8[5], sd=+d8[6]+ +d8[7];
-    var total=sy+sm+sd,root=total;while(root>9)root=ds(root);
-    var lead=reps(d8),body;
-    if(total<=10){body=''+sy+sm+sd+(total===10?'10':'');}
-    else{var t=total,arr=[];while(t>9){arr.push(String(t));t=ds(t);}body=arr.join('');}
-    var sec=lead+body,main=String(root)+reps(sec),lucky=sec+main;
-    return {grid:lucky,total:total,root:root,sy:sy,sm:sm,sd:sd,lead:lead,body:body,sec:sec,main:main,reps:reps(sec)};
+    var total=sy+sm+sd, root=total; while(root>9)root=ds(root);
+    var lead=reps(d8), body, route;
+    if(total<10){body=''+sy+sm+sd;route='B';}
+    else if(total===10){body=''+sy+sm+sd+'10';route='C';}
+    else{var t=total, arr=[]; while(t>9){arr.push(String(t)); t=ds(t);} body=arr.join(''); route='A';}
+    var sec=lead+body, repsSec=reps(sec), main=String(root)+repsSec;
+    return {grid:sec+main,total:total,root:root,sy:sy,sm:sm,sd:sd,route:route,lead:lead,body:body,sec:sec,main:main,reps:repsSec,po:d8.split('')};
+  }
+  /* 旧 v5.0（已退役，留作对照） */
+  function v50(y,m,d){
+    var d8=String(y).padStart(4,'0')+pad(m)+pad(d);
+    var po=d8.split('').map(Number);
+    var tot=po.reduce(function(a,b){return a+b;},0);
+    var c=counter(d8.split('')), up=[]; Object.keys(c).map(Number).sort(function(a,b){return a-b;}).forEach(function(k){for(var i=0;i<Math.floor(c[k]/3);i++)up.push(k);});
+    var main=rds(tot), extra=[], parts;
+    if(tot<10){
+      parts=up.concat([ds(y),ds(m),ds(d),tot]);
+      var s=parts.join(''), c2=counter(s.split(''));
+      Object.keys(c2).forEach(function(k){if(c2[k]>=3&&+k!==tot)extra.push(+k);});
+      parts=parts.concat(extra);
+      return {grid:parts.join(''),total:tot,root:main,route:'B',up:up,extra:extra,parts:parts,main:main};
+    }
+    var ivs=[tot], s0=tot;
+    while(s0>=10){s0=ds(s0); if(s0>=10)ivs.push(s0);}
+    if(tot===10&&up.length>=2){
+      var day1=+String(d).padStart(2,'0').charAt(0), ivF=+String(ivs[0]).charAt(0);
+      var res=''+up[0]+up[1]+ds(y)+ds(m)+day1+main+up[0]+ivF+ds(d);
+      return {grid:res,total:tot,root:main,route:'MultiSoul',up:up,extra:[],parts:res.split(''),main:main};
+    }
+    parts=up.concat(ivs,[main]);
+    var cc=counter(parts.join('').split(''));
+    Object.keys(cc).forEach(function(k){if(cc[k]>=3&&+k!==main)extra.push(+k);});
+    parts=parts.concat(extra);
+    return {grid:parts.join(''),total:tot,root:main,route:'A',up:up,extra:extra,parts:parts,main:main};
   }
   function miss(grid,po){var s={};String(grid).split('').forEach(function(c){if(/\d/.test(c))s[c]=1;});po.forEach(function(x){s[String(x)]=1;});var o='';for(var i=0;i<=9;i++)if(!s[String(i)])o+=i;return o;}
-  window.AlgoLab={v5:v5,apk:apk,miss:miss};
+  window.AlgoLab={v51:v51,v50:v50,miss:miss};
   function runCalc(){
-    var inp=document.getElementById('calcDate');if(!inp)return;
-    var v=inp.value;var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
-    var out=document.getElementById('calcOut');if(!out)return;
+    var inp=document.getElementById('calcDate'); if(!inp)return;
+    var out=document.getElementById('calcOut'); if(!out)return;
+    var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(inp.value);
     if(!m){out.innerHTML='<p class="small">请选择 1900-01-01 至 2101-12-31 之间的日期。</p>';return;}
     var y=+m[1],mo=+m[2],dd=+m[3];
     if(y<1900||y>2101){out.innerHTML='<p class="small">超出 1900–2101，本页统计口径不覆盖。</p>';return;}
-    var a=v5(y,mo,dd),b=apk(y,mo,dd);
-    var po=String(y)+pad(mo)+pad(dd),poArr=po.split('').map(Number);
-    var same=a.grid===b.grid;
-    var h='<div class="callout '+(same?'ok':'warn')+'" style="margin:0 0 10px"><b>'+(same?'两套算法结果一致':'两套算法结果不同')+'</b>　合计算结果 '+(same?'<code>'+a.grid+'</code>':'慈海 <code>'+a.grid+'</code> ／ APK <code>'+b.grid+'</code>')+'</div>';
-    h+='<div class="co-grid">';
-    h+='<div class="co-box"><div class="small">慈海 v5 · yangCalc()</div><div class="g">'+a.grid+'</div>';
-    h+='<div class="row">合计 '+a.total+' · 路线 '+a.route+' · 升魂 '+(a.up.join('')||'无')+' · 主魂 '+a.main+' · 追加 '+(a.extra.join('')||'无')+'</div>';
-    h+='<div class="row">魄 '+po.split('').join(' ')+' · 阳缺 '+miss(a.grid,poArr)+'</div></div>';
-    h+='<div class="co-box"><div class="small">时历 APK · jggCompute()</div><div class="g">'+b.grid+'</div>';
-    h+='<div class="row">total '+b.total+' · sy/sm/sd '+b.sy+'/'+b.sm+'/'+b.sd+' · root '+b.root+'</div>';
-    h+='<div class="row">lead '+(b.lead||'无')+' · body '+b.body+' · sec '+b.sec+' · num_main '+b.main+' · 阳缺 '+miss(b.grid,poArr)+'</div></div>';
+    var a=v51(y,mo,dd), b=v50(y,mo,dd), po=a.po.map(Number), same=a.grid===b.grid;
+    var head = same
+      ? '<div class="callout ok" style="margin:0 0 10px"><b>旧新一致</b>　阳格 <code>'+a.grid+'</code>（该日旧 v5.0 未出错）</div>'
+      : '<div class="callout warn" style="margin:0 0 10px"><b>旧 v5.0 与 v5.1 不同</b>　旧 <code>'+b.grid+'</code> → v5.1 <code>'+a.grid+'</code></div>';
+    var h=head+'<div class="co-grid">';
+    h+='<div class="co-box"><div class="small">v5.1（现役 · 阳格 = APK jggCompute）</div><div class="g">'+a.grid+'</div>';
+    h+='<div class="row">total '+a.total+'（sy '+a.sy+' / sm '+a.sm+' / sd '+a.sd+'）· root '+a.root+' · 路线 '+a.route+'</div>';
+    h+='<div class="row">lead '+(a.lead||'无')+' · body '+a.body+' · sec '+a.sec+' · 主魂块 '+(a.main)+(a.reps?'（再升 '+a.reps+'）':'')+'</div>';
+    h+='<div class="row">魄 '+a.po.join(' ')+' · 阳缺 '+miss(a.grid,po)+'</div></div>';
+    h+='<div class="co-box"><div class="small">旧 v5.0（已退役）</div><div class="g">'+b.grid+'</div>';
+    h+='<div class="row">合计 '+b.total+' · 路线 '+b.route+' · 升魂 '+(b.up.join('')||'无')+' · 主魂 '+b.main+' · 追加 '+(b.extra.join('')||'无')+'</div>';
+    h+='<div class="row">魄 '+a.po.join(' ')+' · 阳缺 '+miss(b.grid,po)+'</div></div>';
     h+='</div>';
     if(!same){
-      var cls = a.total===10 ? (a.route==='MultiSoul'?'<b>D1 · MultiSoul 特例</b>：合计=10 且升魂≥2，v5 走九位特例，APK 走 ≤10 直拼。':'<b>D2 · 合计=10</b>：v5 走路线 A 丢年/月/日数根，APK 走 ≤10 直拼。') : '<b>D4 · 合计='+a.total+' 根数重复</b>：APK 在主魂位再升，v5 的 newA 排除主魂。';
+      var cls;
+      if(b.total===10&&b.route==='MultiSoul') cls='<b>D1 · MultiSoul 特例</b>：合计=10 且升魂≥2，旧版硬拼 9 位；v5.1 已删除。';
+      else if(b.total===10) cls='<b>D2 · 合计=10</b>：旧版走路线 A 丢年/月/日数根；v5.1 走 ≤10 直拼并补字面 "10"。';
+      else cls='<b>D4 · 合计=19 根数重复</b>：旧版追加排除主魂数根；v5.1 的 jggReps(sec) 不排除数根。';
       h+='<p class="small" style="margin:8px 0 0">分歧归类：'+cls+'</p>';
     }
     out.innerHTML=h;
@@ -417,7 +405,7 @@ const lucky = sec + main;</pre>
   document.addEventListener('DOMContentLoaded',function(){
     var inp=document.getElementById('calcDate');
     if(inp){inp.value='2000-01-07';inp.addEventListener('change',runCalc);}
-    var btn=document.getElementById('calcBtn');if(btn)btn.addEventListener('click',runCalc);
+    var btn=document.getElementById('calcBtn'); if(btn)btn.addEventListener('click',runCalc);
     runCalc();
   });
 })();

@@ -761,7 +761,6 @@ html[data-theme="dark"] .ph-el-tu{color:#c9a95e}
         <label for="fRule">子时换日规则</label>
         <select id="fRule">
           <option value="book" selected>原书口径：前子时→后一天 / 后子时→前一天</option>
-          <option value="query">查询工具原样：前子时→后一天 / 后子时不换日</option>
         </select>
       </div>
       <div class="fld">
@@ -7241,6 +7240,8 @@ window.__DATA__={"_meta":{"生成时间":"2026-10-27 10:57:53","来源":["查询
          映射到「后子时」：引擎对二者按同一口径（−1 天）计算，结果不变，且回填不会落空。 */
       if (k === 'shichen' && v === '子时') v = '后子时';
       if (k === 'algo' && !v) v = 'cihai';
+      /* 查询工具口径 option 已删（2026-12-15 师命）：旧记录回填时归到原书口径 */
+      if (k === 'rule' && v !== 'book') v = 'book';
       if (k === 'leap') {
         if (v === '' || v == null) v = true;
         el.checked = !!v;
