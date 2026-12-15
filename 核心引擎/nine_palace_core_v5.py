@@ -1,12 +1,28 @@
 # -*- coding: utf-8 -*-
 """
-慈海九宫格完整计算器 v5.0
+慈海九宫格完整计算器 v5.1
 来源: IMA"卢先生经典语录资料包"
-更新时间: 2026-03-30
+更新时间: 2026-03-30（v5.0）/ 2026-12-15（v5.1 阳格算法定案）
 新增功能：
 - 性别输入（必需）
 - 阴阳格周期切换计算
 - 数字阴阳属性：阴(脏)13468 / 阳(腑)25790
+
+v5.1（2026-12-15 定案）：阳格成串改用「时历 APK jggCompute()」逻辑（与 APK 逐字节一致）
+  · 合计 ≤ 10：body = 年数根 + 月数根 + 日数根（合计 == 10 再补字面 "10"）
+  · 合计 > 10：body = 和值链 total → ds(total) … 直到 ≤ 9
+  · sec = 魄升魂(lead) + body；主魂块 = 数根(root) + jggReps(sec)（不排除数根）；成串 = sec + 主魂块
+  相对 v5.0 去掉的三处旧分支：① 合计=10 不再走「升魂+10+1」丢年/月/日数根；② 删除 MultiSoul 九位特例；
+  ③ 追加位不再排除主魂数根。
+其余仍按 v5.0 原版处理（APK 原版在这几处不完整，故不搬）：
+  · 子时两套：前子时 / 后子时都算两套格（APK 只有前子时 +1）；换日方向按原书改为「前 +1 天 / 后 −1 天」
+    （旧 v5.0 是前 −1 / 后 +1，可用 zishi_rule='v5' 复现，'query' 为查询工具口径）
+  · 闰月：沿用 yinCalc 的闰月判据（改用 lunarcalendar 的 isleap；APK 的 yinLeap 传而未用），
+    「闰月前加 1」按手稿做成开关 leap_prefix（默认关，未证实）
+  · 农历库：沿用 lunarcalendar（不搬 APK 的 lunar_lib.js，其 1933 等 4 段 120 天差 1 天）
+  · 主魂 / 升魂 / 追加全部结构化（不靠截字符，避开 APK num_main 两位时取 charAt(0) 的 bug）
+  · body 分段保存（不靠无分隔符字符串反解）；路线名与升魂/追加显式记录（见 yangParts）
+  · 拿不准的规则全部做成开关，见 DEFAULT_OPTS（zishi_rule / leap_prefix / exclude_root / multi_soul）
 """
 import sys, json as jsonmod
 try:
@@ -26,6 +42,25 @@ except:
 # ═══════════════════════════════════════════════════════════════
 DIGIT_YIN = {'1':'肺','3':'心','4':'肝','6':'肾','8':'脾'}  # 阴（五脏）
 DIGIT_YANG = {'2':'大肠','5':'胆','7':'胃','9':'膀胱','0':'小肠'}  # 阳（六腑）
+
+# ═══════════════════════════════════════════════════════════════
+# 可选项（v5.1 / 2026-12-15）：拿不准的规则都做成开关，默认取「已证实 / 最贴原书」的一侧
+#   可改这里的默认值，或在 calc() 传关键字，或用 CLI 开关（--zishi-rule / --leap-prefix …）
+# ═══════════════════════════════════════════════════════════════
+DEFAULT_OPTS = {
+    # 子时换日（调整格取哪天）：
+    #   'book'  = 前子时 +1 天 / 后子时 −1 天（卢先生原书三份资料一致，默认）
+    #   'v5'    = 旧核心引擎：前子时 −1 天 / 后子时 +1 天（两个分支都与原书相反，仅供复现历史 .md）
+    #   'query' = 查询工具：前子时 +1 天 / 后子时不换日（两套格退化成同一套）
+    'zishi_rule': 'book',
+    # 闰月：True = 农历闰月的阴格前加 '1'（手稿「闰月前自动加1」，未经证实 → 默认 False）
+    #   旧 v5.0 的判据 month<0 是死代码（lunarcalendar 的 month 恒为正、闰月看 isleap），这里改用 isleap
+    'leap_prefix': False,
+    # 主魂位再升（jggReps(辅魂段)）是否排除数根 root：False = 不排除（时历 APK，默认）；True = 排除（旧 v5.0）
+    'exclude_root': False,
+    # 合计=10 且魄升魂 ≥2：True = 走旧 v5.0 的 MultiSoul 九位特例（手稿无出处，待原书核；默认 False）
+    'multi_soul': False,
+}
 
 # ═══════════════════════════════════════════════════════════════
 # 阴阳格周期参数（卢先生体系）
@@ -265,28 +300,56 @@ def lookupSoul(grid):
             if k.startswith(p[:3]): return SOUL_DB[k]
     return None
 
-def calc_soul_detail(yang, po, up):
-    """计算灵魂详细信息 - 主魂/辅魂/魄详解/UP说明"""
+def calc_soul_detail(yang, po, up, struct=None):
+    """计算灵魂详细信息 - 主魂/辅魂/魄详解/UP说明
+
+    2026-12-15：成串改用 APK jggCompute 后，主魂块 = 数根(root) + 主魂位再升(jggReps(辅魂段))，
+    可能为两位（如 2012-12-21 的 '21'）。这里不再用 yang[-1] 取主魂（APK 原版在该处取 charAt(0)、
+    并按整串查穴位表会落空），而是把 main_block 作为整体，root 与 extra 分开给出。
+    """
     if not yang: return {}
-    
-    # 主魂 = 最后一位
-    main_soul = yang[-1]
-    
-    # 辅魂 = 阳格去掉主魂后的前面部分
-    aux_soul = yang[:-1] if len(yang) > 1 else ''
-    
-    # UP说明
-    from collections import Counter
+
+    if struct is None:
+        # 兼容旧签名：由 po 反推回 YYYYMMDD 再算结构（po = 8 位魄）
+        try:
+            s8 = ''.join(str(x) for x in po)
+            struct = yangParts(int(s8[0:4]), int(s8[4:6]), int(s8[6:8]))
+        except Exception:
+            struct = None
+
+    if struct is not None:
+        main_soul = struct['main']            # 数根（单字）
+        aux_soul = struct['sec']              # 辅魂段 = 魄升魂 + body
+        extra = list(struct['extra'])         # 主魂位再升
+        main_block = struct['main_block']     # = APK num_main
+    else:
+        main_soul = yang[-1]
+        aux_soul = yang[:-1] if len(yang) > 1 else ''
+        extra, main_block = [], main_soul
+
+    # 魄升魂说明
     cnt = Counter(po)
     up_detail = []
     for num, c in sorted(cnt.items()):
         if c >= 3:
             up_detail.append(f"{num}出现{c}次→升级为辅魂{num}")
-    
+
+    # 主魂位再升说明（辅魂段里同数 ≥3）
+    extra_detail = []
+    sec_cnt = Counter(aux_soul)
+    for num, c in sorted(sec_cnt.items()):
+        if c >= 3:
+            extra_detail.append(f"辅魂段{num}出现{c}次→主魂位再升{num}")
+
     return {
         '主魂': main_soul,
+        '主魂块': main_block,
+        '主魂位再升': extra,
+        '主魂位再升说明': '; '.join(extra_detail) if extra_detail else '无',
         '辅魂': aux_soul,
-        '辅魂说明': f"共{len(aux_soul)}位辅助能量" if aux_soul else "无辅魂",
+        '辅魂说明': (f"共{len(aux_soul)}位辅助能量（魄升魂{len(up)}位 + 主体{len(aux_soul)-len(up)}位）"
+                    if aux_soul else "无辅魂"),
+        '升魂': list(up),
         'UP': up,
         'UP说明': '; '.join(up_detail) if up_detail else "无魄升级为辅魂",
         '魄数': len(po),
@@ -306,48 +369,124 @@ def getUpgraded(po):
         if c >= 3: up.extend([d] * (c // 3))
     return up
 
-def yangCalc(y, m, d):
-    po = [int(c) for c in str(y)] + [int(c) for c in str(m).zfill(2)] + [int(c) for c in str(d).zfill(2)]
-    tot = sum(po)
-    up = getUpgraded(po)
-    if tot < 10:
-        main = tot
-        base = [ds(y), ds(m), ds(d)]
-        s = ''.join(str(x) for x in up + base + [main])
-        cnt2 = Counter(s)
-        new = [int(d) for d, c in cnt2.items() if c >= 3 and int(d) != main]
-        parts = up + base + [main] + new
-        return ''.join(str(p) for p in parts), po, up, 'B'
-    main = rds(tot)
-    ivs = []
-    if tot >= 10: ivs.append(tot)
-    s = tot
-    while s >= 10:
-        s = ds(s)
-        if s >= 10: ivs.append(s)
-    if tot == 10 and len(up) >= 2:
-        ds_y = ds(y); ds_m = ds(m); ds_d = ds(d)
-        day1 = int(str(d).zfill(2)[0])
-        iv_f = int(str(ivs[0])[0]) if ivs else 0
-        res = str(up[0]) + str(up[1]) + str(ds_y) + str(ds_m) + str(day1) + str(main) + str(up[0]) + str(iv_f) + str(ds_d)
-        return res, po, up, 'MultiSoul'
-    parts = up + ivs + [main]
-    s = ''.join(str(x) for x in parts)
-    cnt2 = Counter(s)
-    new = [int(d) for d, c in cnt2.items() if c >= 3 and int(d) != main]
-    parts.extend(new)
-    return ''.join(str(p) for p in parts), po, up, 'A'
+# ═══════════════════════════════════════════════════════════════
+# 阳格成串 —— 2026-12-15 定案：改用「时历 APK jggCompute()」逻辑
+#   逐字对应 _apk_shili/assets/index.html 的 jggCompute / jggDsum / jggReps
+#   但与 APK 的差别：结构化返回（不截字符、不靠无分隔字符串反解），并保留路线名
+# ═══════════════════════════════════════════════════════════════
+def jggDsum(n):
+    """时历 APK jggDsum：各位数字求和（单次，不折到一位）"""
+    return sum(int(c) for c in str(n))
 
-def yinCalc(y, m, d):
+def jggReps(s):
+    """时历 APK jggReps：同数每 3 个升 1 个，按 0..9 升序返回数字列表（不排除任何数）"""
+    s = str(s)
+    out = []
+    for i in range(10):
+        c = s.count(str(i))
+        if c >= 3:
+            out.extend([i] * (c // 3))
+    return out
+
+def yangParts(y, m, d, exclude_root=None, multi_soul=None):
+    """阳格结构（时历 APK jggCompute 口径，显式记录每一步）
+
+    可选项（默认取 DEFAULT_OPTS）：exclude_root=True 主魂位再升排除数根（旧 v5.0）；
+    multi_soul=True 合计=10 且升魂≥2 时启用旧 v5.0 的 MultiSoul 九位特例（手稿无出处）。
+
+    返回 dict：
+      grid       成串 = sec + 主魂块（与 APK jggCompute 的 lucky 逐字节一致）
+      po         8 位魄（YYYYMMDD 逐位）
+      up         魄升魂（= APK lead，升序，可多枚）
+      sy/sm/sd   年/月/日三段数根（各位和）
+      total      合计 = sy+sm+sd
+      root       数根（合计反复折到 ≤9）= v5 口径的「主魂」
+      body       辅魂主体串（≤10：sy+sm+sd[+'10']；>10：和值链）
+      body_parts 主体分段（['sy','sm','sd'(,'10')] 或 [total, ds(total)…]），拼接得 body，可逐段反解
+      sec        辅魂段 = 升魂 + body
+      extra      主魂位再升（= APK jggReps(sec)，不排除 root；exclude_root=True 时剔除 root）
+      main       数根（单字）
+      main_block 主魂块 = str(root)+extra（= APK num_main，可两位）
+      route      'B' 合计<10 直拼 / 'C' 合计=10 直拼+字面10 / 'A' 合计>10 和值链 / 'MultiSoul' 可选特例
+    """
+    if exclude_root is None: exclude_root = DEFAULT_OPTS['exclude_root']
+    if multi_soul is None: multi_soul = DEFAULT_OPTS['multi_soul']
+
+    ds8 = '%04d%02d%02d' % (y, m, d)
+    po = [int(c) for c in ds8]
+    sy = sum(po[0:4])
+    sm = sum(po[4:6])
+    sd = sum(po[6:8])
+    total = sy + sm + sd
+
+    root = total
+    while root > 9:
+        root = jggDsum(root)
+
+    up = getUpgraded(po)                      # 与 APK lead 等价（升序、同数每 3 个升 1）
+
+    # 可选项：旧 v5.0 的 MultiSoul 九位特例（手稿无据，默认关；开着仅供对照原书/原小程序核 9 位码）
+    if multi_soul and total == 10 and len(up) >= 2:
+        ds_y, ds_m, ds_d = ds(y), ds(m), ds(d)
+        day1 = int(str(d).zfill(2)[0])
+        res = (str(up[0]) + str(up[1]) + str(ds_y) + str(ds_m) + str(day1) + str(root)
+               + str(up[0]) + '1' + str(ds_d))
+        return {
+            'grid': res, 'po': po, 'up': up,
+            'sy': sy, 'sm': sm, 'sd': sd, 'total': total, 'root': root,
+            'body': res[:-1], 'body_parts': [res[:-1]], 'sec': res[:-1], 'extra': [],
+            'main': res[-1], 'main_block': res[-1], 'route': 'MultiSoul',
+        }
+
+    if total <= 10:                           # 时历 APK：≤10 直拼（=10 补字面 "10"）
+        body_parts = [str(sy), str(sm), str(sd)] + (['10'] if total == 10 else [])
+        route = 'C' if total == 10 else 'B'
+    else:                                     # 时历 APK：>10 走和值链
+        t = total
+        body_parts = []
+        while t > 9:
+            body_parts.append(str(t))
+            t = jggDsum(t)
+        route = 'A'
+    body = ''.join(body_parts)
+
+    sec = ''.join(str(x) for x in up) + body
+    extra = jggReps(sec)                      # 主魂位再升（默认不排除数根）
+    if exclude_root:
+        extra = [x for x in extra if str(x) != str(root)]
+    main_block = str(root) + ''.join(str(x) for x in extra)
+    grid = sec + main_block
+
+    return {
+        'grid': grid, 'po': po, 'up': up,
+        'sy': sy, 'sm': sm, 'sd': sd, 'total': total, 'root': root,
+        'body': body, 'body_parts': body_parts, 'sec': sec, 'extra': extra,
+        'main': str(root), 'main_block': main_block, 'route': route,
+    }
+
+def yangCalc(y, m, d, exclude_root=None, multi_soul=None):
+    """阳格：返回 (成串, 魄, 魄升魂, 路线)
+    路线：'B' 合计<10 直拼 / 'C' 合计=10 直拼+字面10 / 'A' 合计>10 和值链
+    """
+    st = yangParts(y, m, d, exclude_root=exclude_root, multi_soul=multi_soul)
+    return st['grid'], st['po'], st['up'], st['route']
+
+def yinCalc(y, m, d, leap_prefix=None, exclude_root=None, multi_soul=None):
+    """阴格：公历 → 农历（lunarcalendar），农历年月日走同一 yangParts
+
+    可选项 leap_prefix=True：农历闰月的阴格前加 '1'（手稿「闰月前自动加1」，未证实，默认 False）
+    闰月判据用 lunarcalendar 的 isleap（旧 v5.0 的 month<0 恒为假，属死代码）
+    """
     if not HAS_LUNAR: return '0', []
+    if leap_prefix is None: leap_prefix = DEFAULT_OPTS['leap_prefix']
     try:
         sol = Solar(y, m, d)
         lun = Converter().Solar2Lunar(sol)
         ly, lm, ld = lun.year, abs(lun.month), lun.day
-        leap = lun.month < 0
+        leap = bool(getattr(lun, 'isleap', False)) or lun.month < 0
         po = [int(c) for c in str(ly)] + [int(c) for c in str(lm).zfill(2)] + [int(c) for c in str(ld).zfill(2)]
-        res, _, _, _ = yangCalc(ly, lm, ld)
-        if leap: res = '1' + res
+        res, _, _, _ = yangCalc(ly, lm, ld, exclude_root=exclude_root, multi_soul=multi_soul)
+        if leap and leap_prefix: res = '1' + res
         return res, po
     except: return '0', []
 
@@ -363,16 +502,29 @@ def halfSup(s):
     if not s or s in ['未知时辰','','unknown']: return None
     return HB_MAP.get(s)
 
-def calc(date_str, shichen=None, gender=None, is_qianz=True):
+def calc(date_str, shichen=None, gender=None, is_qianz=True,
+         zishi_rule=None, leap_prefix=None, exclude_root=None, multi_soul=None):
     """
     计算九宫格
-    
+
     参数:
         date_str: 日期字符串
         shichen: 时辰
         gender: 性别 'male' 或 'female'（必需）
-        is_qianz: 是否前子时
+        is_qianz: 兼容旧参数；实际按 shichen 里是否含「前子时」判断
+        zishi_rule: 子时换日口径：'book' 前子时+1天/后子时−1天（原书，默认）
+                    'v5' 旧核心引擎 前−1/后+1（仅供复现旧 .md）；'query' 前+1/后子时不换日
+        leap_prefix: 闰月阴格前加 '1'（手稿口径，未证实；默认取 DEFAULT_OPTS = False）
+        exclude_root: 主魂位再升时排除数根（旧 v5.0；默认 False = 时历 APK 不排除）
+        multi_soul: 合计=10 且升魂≥2 启用旧 MultiSoul 九位特例（默认 False）
+        以上选项传 None 表示取 DEFAULT_OPTS 里的默认值。
     """
+    o = dict(DEFAULT_OPTS)
+    for k, v in (('zishi_rule', zishi_rule), ('leap_prefix', leap_prefix),
+                 ('exclude_root', exclude_root), ('multi_soul', multi_soul)):
+        if v is not None:
+            o[k] = v
+
     try:
         dt = datetime.strptime(date_str.replace('/','-'), '%Y-%m-%d')
     except:
@@ -384,12 +536,18 @@ def calc(date_str, shichen=None, gender=None, is_qianz=True):
         '日期':date_str,
         '时辰':shichen or '未知',
         '性别':gender or '未指定',
-        '类型':'子时双格' if is_zishi else '普通阴阳双格'
+        '类型':'子时双格' if is_zishi else '普通阴阳双格',
+        '选项': o,
     }
 
     def calcOne(yr, mo, da):
-        yang, po, up, route = yangCalc(yr, mo, da)
-        yin, yin_po = yinCalc(yr, mo, da)
+        st = yangParts(yr, mo, da, exclude_root=o['exclude_root'], multi_soul=o['multi_soul'])
+        yang = st['grid']
+        po = st['po']
+        up = st['up']
+        route = st['route']
+        yin, yin_po = yinCalc(yr, mo, da, leap_prefix=o['leap_prefix'],
+                              exclude_root=o['exclude_root'], multi_soul=o['multi_soul'])
         soul = lookupSoul(yang)
         return {
             '阳格':yang,
@@ -398,22 +556,29 @@ def calc(date_str, shichen=None, gender=None, is_qianz=True):
             '阴缺':missingNum(yin,set(yin_po) if yin_po else None),
             '半补':halfSup(shichen),
             '灵魂':soul,
-            '灵魂详情': calc_soul_detail(yang, po, up),
+            '灵魂详情': calc_soul_detail(yang, po, up, st),
             '魄':po,
             'up':up,
             '路线':route,
+            '阳格结构':st,
             '阳格阴阳分析':analyze_grid_yin_yang(yang),
             '阴格阴阳分析':analyze_grid_yin_yang(yin)
         }
 
     if is_zishi:
         r1 = calcOne(y, m, d)
-        if is_qian:
-            adj = dt - timedelta(days=1)
-            adj_str = '%d/%02d/%02d' % (adj.year, adj.month, adj.day)
-        else:
-            adj = dt + timedelta(days=1)
-            adj_str = '%d/%02d/%02d' % (adj.year, adj.month, adj.day)
+        rule = o['zishi_rule']
+        if rule == 'v5':          # 旧核心引擎：前 −1 / 后 +1（两分支都与原书相反，仅复现旧 .md）
+            delta = -1 if is_qian else 1
+            note_tpl = '前子时实际属于前一天(%s)' if is_qian else '后子时属于后一天(%s)'
+        elif rule == 'query':     # 查询工具：前 +1 / 后子时不换日
+            delta = 1 if is_qian else 0
+            note_tpl = '前子时：另一套取后一天(%s)' if is_qian else '后子时：查询工具不换日，与当天格相同(%s)'
+        else:                     # 'book' 原书口径（默认）：前 +1 / 后 −1
+            delta = 1 if is_qian else -1
+            note_tpl = '前子时：另一套取后一天(%s)' if is_qian else '后子时：另一套取前一天(%s)'
+        adj = dt + timedelta(days=delta)
+        adj_str = '%d/%02d/%02d' % (adj.year, adj.month, adj.day)
         r2 = calcOne(adj.year, adj.month, adj.day)
         res.update({
             '阳格':r1['阳格'],'阴格':r1['阴格'],'阳缺':r1['阳缺'],'阴缺':r1['阴缺'],
@@ -421,7 +586,7 @@ def calc(date_str, shichen=None, gender=None, is_qianz=True):
             '阳格1':r2['阳格'],'阴格1':r2['阴格'],'阳缺1':r2['阳缺'],'阴缺1':r2['阴缺'],
             '半补1':r2['半补'],'灵魂1':r2['灵魂'],
             '调整日期':adj_str,
-            '说明':'前子时实际属于前一天(%s)'%adj_str if is_qian else '后子时属于后一天(%s)'%adj_str,
+            '说明': note_tpl % adj_str,
             '阳格阴阳分析':r1['阳格阴阳分析'],
             '阴格阴阳分析':r1['阴格阴阳分析']
         })
@@ -497,11 +662,21 @@ def fmt(res):
 
 if __name__ == '__main__':
     import argparse
-    p = argparse.ArgumentParser(description='慈海九宫格 v5.0（新增性别输入和阴阳格周期）')
+    p = argparse.ArgumentParser(
+        description='慈海九宫格 v5.1（阳格成串用时历 APK jggCompute 逻辑；性别必需）',
+        epilog='不确定规则的开关：--zishi-rule / --leap-prefix / --exclude-root / --multi-soul；默认取 DEFAULT_OPTS')
     p.add_argument('date', help='日期 YYYY/MM/DD')
-    p.add_argument('-s','--shichen', default=None, help='时辰')
+    p.add_argument('-s','--shichen', default=None, help='时辰（子时可细分为 前子时 / 后子时）')
     p.add_argument('-g','--gender', required=True, choices=['male','female','男','女'], help='性别（必需）：male/female 或 男/女')
     p.add_argument('--json', action='store_true', help='输出JSON格式')
+    p.add_argument('--zishi-rule', default=None, choices=['book','v5','query'],
+                   help='子时换日口径：book 前+1/后−1（默认，原书）；v5 旧引擎 前−1/后+1；query 前+1/后不换日')
+    p.add_argument('--leap-prefix', action='store_true', default=None,
+                   help='闰月阴格前加 1（手稿口径，未证实；默认关）')
+    p.add_argument('--exclude-root', action='store_true', default=None,
+                   help='主魂位再升时排除数根（旧 v5.0 口径；默认关＝时历 APK 不排除）')
+    p.add_argument('--multi-soul', action='store_true', default=None,
+                   help='合计=10 且升魂≥2 时启用旧 MultiSoul 九位特例（默认关）')
     args = p.parse_args()
     
     # 处理性别输入
@@ -511,7 +686,9 @@ if __name__ == '__main__':
     elif gender in ['女', 'female']:
         gender = 'female'
     
-    r = calc(args.date, args.shichen, gender)
+    r = calc(args.date, args.shichen, gender,
+             zishi_rule=args.zishi_rule, leap_prefix=args.leap_prefix,
+             exclude_root=args.exclude_root, multi_soul=args.multi_soul)
     if args.json:
         def conv(x):
             if isinstance(x, set): return sorted(x)
