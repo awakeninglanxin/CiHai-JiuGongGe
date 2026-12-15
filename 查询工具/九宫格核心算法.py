@@ -17,76 +17,57 @@ def rds(n):
         s = ds(s)
     return s
 
+def jgg_dsum(n):
+    return sum(int(c) for c in str(n))
+
+def jgg_reps(s):
+    """同数每 3 个升 1 个，按 0..9 升序（= 时历 APK jggReps，不排除任何数）"""
+    s = str(s)
+    out = []
+    for i in range(10):
+        c = s.count(str(i))
+        if c >= 3:
+            out.extend([i] * (c // 3))
+    return out
+
 def yang_grid_calc(year, month, day):
-    """阳格计算"""
-    po = [int(c) for c in str(year)] + [int(c) for c in str(month).zfill(2)] + [int(c) for c in str(day).zfill(2)]
-    total = sum(po)
-
-    if total >= 10:  # 路线A
-        intermediates = []
-        if total >= 10:
-            intermediates.append(total)
-        s = total
-        while s >= 10:
-            s = ds(s)
-            if s >= 10:
-                intermediates.append(s)
-        main = s
-
-        cnt = Counter(po)
-        upgraded = []
-        for digit, count in cnt.items():
-            if count >= 3:
-                for _ in range(count // 3):
-                    upgraded.append(digit)
-        upgraded = sorted(upgraded)
-
-        aux_seq = upgraded + intermediates + [main]
-        aux_str = ''.join(str(x) for x in aux_seq)
-        aux_cnt = Counter(list(aux_str))
-
-        new_mains = []
-        for digit, count in aux_cnt.items():
-            if count >= 3:
-                new_mains.append(int(digit))
-
-        # 最终阳格: 新主魂与原主魂不同时才添加
-        final_parts = upgraded + intermediates + [main]
-        for nm in new_mains:
-            if nm != main:
-                final_parts.append(nm)
-
-        result_str = ''.join(str(p) for p in final_parts)
-        return int(result_str) if result_str else main
-
-    else:  # 路线B
-        main = total
-        cnt = Counter(po)
-        upgraded = []
-        for digit, count in cnt.items():
-            if count >= 3:
-                for _ in range(count // 3):
-                    upgraded.append(digit)
-        upgraded = sorted(upgraded)
-
-        year_aux = ds(year)
-        month_aux = ds(month)
-        day_aux = ds(day)
-        base_aux = [year_aux, month_aux, day_aux]
-
-        parts = upgraded + base_aux + [main]
-        return ''.join(str(p) for p in parts)
+    """阳格计算（v5.1 = 时历 APK jggCompute 口径，2026-12-15 改）
+    合计 ≤10 直拼（=10 补字面 10）；>10 和值链；sec=升魂+body；主魂块=root+jggReps(sec)（不排除、不递归）。
+    旧 v5.0 的 MultiSoul 特例与「追加排除主魂」已删除。"""
+    ds8 = '%04d%02d%02d' % (year, month, day)
+    po = [int(c) for c in ds8]
+    sy, sm, sd = sum(po[0:4]), sum(po[4:6]), sum(po[6:8])
+    total = sy + sm + sd
+    root = total
+    while root > 9:
+        root = jgg_dsum(root)
+    up = []
+    cnt = Counter(po)
+    for dgt, c in sorted(cnt.items()):
+        if c >= 3:
+            up.extend([dgt] * (c // 3))
+    if total <= 10:
+        body = ''.join(str(x) for x in ([sy, sm, sd] + ([10] if total == 10 else [])))
+    else:
+        parts, t = [], total
+        while t > 9:
+            parts.append(str(t))
+            t = jgg_dsum(t)
+        body = ''.join(parts)
+    sec = ''.join(str(x) for x in up) + body
+    extra = jgg_reps(sec)
+    main_block = str(root) + ''.join(str(x) for x in extra)
+    return sec + main_block
 
 def yin_grid_calc(year, month, day):
-    """阴格计算: 转阴历后同样算法"""
+    """阴格计算: 转农历后同样算法（闰月 isleap 判据，闰月阴格前加 1）"""
     try:
         solar = Solar(year, month, day)
         lunar = Converter().Solar2Lunar(solar)
         ly = lunar.year
         lm = abs(lunar.month)
         ld = lunar.day
-        leap = lunar.month < 0
-
+        leap = bool(getattr(lunar, 'isleap', False)) or lunar.month < 0
         result = yang_grid_calc(ly, lm, ld)
         if leap:
             result = '1' + str(result)
@@ -95,34 +76,28 @@ def yin_grid_calc(year, month, day):
         return '0'
 
 def missing_numbers(grid_str):
-    """计算缺数"""
+    """计算缺数（0–9 中未出现者）"""
     present = set(int(c) for c in grid_str if c.isdigit())
-    missing = {1,2,3,4,5,6,7,8,9} - present
+    missing = {0,1,2,3,4,5,6,7,8,9} - present
     return ''.join(str(x) for x in sorted(missing))
 
-# ===== 验证所有测试 =====
-print("=" * 60)
-print("阳格算法验证")
-print("=" * 60)
-
-tests = [
-    (1991, 12, 24, 1291121),
-    (2002, 2, 12, 24239),
-    (1995, 7, 18, 404),
-    (2000, 1, 1, 2114),
-]
-
-for y, m, d, expected in tests:
-    result = yang_grid_calc(y, m, d)
-    status = "OK" if result == expected else "FAIL"
-    print(f"  {y}/{m:02d}/{d:02d}: {result} | 期望: {expected} | {status}")
-
-# ===== 验证明天 =====
-print("\n" + "=" * 60)
-print("验证明天(2026-03-25,二月初七)")
-print("=" * 60)
-
-yg = yang_grid_calc(2026, 3, 25)
-yg2 = yin_grid_calc(2026, 3, 25)
-print(f"  阳格={yg} (期望: 2202)")
-print(f"  阴格={yg2} (期望: 0219101)")
+if __name__ == '__main__':
+    print("=" * 60)
+    print("阳格算法验证（v5.1 = 时历 APK jggCompute 口径）")
+    print("=" * 60)
+    tests = [
+        (1991, 12, 24, '1291121'),
+        (2002, 2, 12, '024239'),
+        (1995, 7, 18, '404'),
+        (2000, 1, 1, '02114'),
+    ]
+    for y, m, d, expected in tests:
+        result = yang_grid_calc(y, m, d)
+        print(f"  {y}/{m:02d}/{d:02d}: {result} | 期望: {expected} | {'OK' if result == expected else 'FAIL'}")
+    print("\n" + "=" * 60)
+    print("验证 2026-03-25（二月七）")
+    print("=" * 60)
+    yg = yang_grid_calc(2026, 3, 25)
+    yg2 = yin_grid_calc(2026, 3, 25)
+    print(f"  阳格={yg} (期望: 2202)")
+    print(f"  阴格={yg2} (期望: 0219101)")

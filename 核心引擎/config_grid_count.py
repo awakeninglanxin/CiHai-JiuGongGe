@@ -9,4 +9,4 @@ from datetime import datetime
 # ★ 修改此处的起止日期
 # ═══════════════════════════════════════════════
 START_DATE = datetime(1910, 1, 1)    # 起始日期
-END_DATE   = datetime(2101, 1, 1)    # 结束日期
+END_DATE   = datetime(2101, 12, 31)    # 结束日期

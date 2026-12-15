@@ -58,80 +58,56 @@ def rds(n):
         s = ds(s)
     return s
 
+def jgg_dsum(n):
+    return sum(int(c) for c in str(n))
+
+def jgg_reps(s):
+    """同数每 3 个升 1 个，按 0..9 升序返回数字列表（= 时历 APK jggReps，不排除任何数）"""
+    s = str(s)
+    out = []
+    for i in range(10):
+        c = s.count(str(i))
+        if c >= 3:
+            out.extend([i] * (c // 3))
+    return out
+
 def yang_grid_calc(year, month, day):
-    """阳格计算"""
-    po = ([int(c) for c in str(year)]
-          + [int(c) for c in str(month).zfill(2)]
-          + [int(c) for c in str(day).zfill(2)])
-    total = sum(po)
-
-    if total < 10:  # 路线B
-        main = total
-        cnt = Counter(po)
-        upgraded = []
-        for digit, count in cnt.items():
-            if count >= 3:
-                upgraded.extend([digit] * (count // 3))
-        upgraded = sorted(upgraded)
-        year_aux = ds(year)
-        month_aux = ds(month)
-        day_aux = ds(day)
-        base_aux = [year_aux, month_aux, day_aux]
-        aux_str = ''.join(str(x) for x in upgraded + base_aux + [main])
-        aux_cnt = Counter(aux_str)
-        new_mains = []
-        for digit, count in aux_cnt.items():
-            if count >= 3 and int(digit) != main:
-                new_mains.append(int(digit))
-        parts = upgraded + base_aux + [main]
-        for nm in new_mains:
-            parts.append(nm)
-        return ''.join(str(p) for p in parts)
-
-    # 路线A
-    intermediates = []
-    if total >= 10:
-        intermediates.append(total)
-    s = total
-    while s >= 10:
-        s = ds(s)
-        if s >= 10:
-            intermediates.append(s)
-    main = s
-
+    """阳格计算（v5.1 = 时历 APK jggCompute 口径，2026-12-15 改）
+    · 合计 ≤ 10：直拼 年数根+月数根+日数根（=10 再补字面 "10"）
+    · 合计 > 10：和值链 total → ds(total) …
+    · sec = 魄升魂 + body；主魂块 = 数根 root + jggReps(sec)（不排除 root、不递归）
+    · 成串 = sec + 主魂块；旧 v5.0 的 MultiSoul 特例与「追加排除主魂」已删除
+    """
+    ds8 = '%04d%02d%02d' % (year, month, day)
+    po = [int(c) for c in ds8]
+    sy = sum(po[0:4])
+    sm = sum(po[4:6])
+    sd = sum(po[6:8])
+    total = sy + sm + sd
+    root = total
+    while root > 9:
+        root = jgg_dsum(root)
+    up = []
     cnt = Counter(po)
-    upgraded = []
-    for digit, count in cnt.items():
-        if count >= 3:
-            upgraded.extend([digit] * (count // 3))
-    upgraded = sorted(upgraded)
-
-    if total == 10 and len(upgraded) >= 2:
-        year_sum = ds(year)
-        month_sum = ds(month)
-        day_str = str(day).zfill(2)
-        day_first = int(day_str[0])
-        day_sum = ds(day)
-        iv_val = intermediates[0] if intermediates else 0
-        iv_first = int(str(iv_val)[0])
-        return (str(upgraded[0]) + str(upgraded[1])
-                + str(year_sum) + str(month_sum) + str(day_first)
-                + str(main) + str(upgraded[0]) + str(iv_first) + str(day_sum))
-
-    aux_parts = upgraded + intermediates + [main]
-    aux_str = ''.join(str(x) for x in aux_parts)
-    aux_cnt = Counter(aux_str)
-    new_mains = []
-    for digit, count in aux_cnt.items():
-        if count >= 3 and int(digit) != main:
-            new_mains.append(int(digit))
-    final_parts = upgraded + intermediates + [main]
-    for nm in new_mains:
-        final_parts.append(nm)
-    return ''.join(str(p) for p in final_parts)
+    for dgt, c in sorted(cnt.items()):
+        if c >= 3:
+            up.extend([dgt] * (c // 3))
+    if total <= 10:
+        body = ''.join(str(x) for x in ([sy, sm, sd] + ([10] if total == 10 else [])))
+    else:
+        parts, t = [], total
+        while t > 9:
+            parts.append(str(t))
+            t = jgg_dsum(t)
+        body = ''.join(parts)
+    sec = ''.join(str(x) for x in up) + body
+    extra = jgg_reps(sec)
+    main_block = str(root) + ''.join(str(x) for x in extra)
+    return sec + main_block
 
 def yin_grid_calc(year, month, day):
-    """阴格计算：转阴历后同样算法"""
+    """阴格计算：转农历后走同一 yang_grid_calc（v5.1）
+    闰月判据改用 isleap / month<0；闰月阴格前加 '1'（手稿口径，默认开）"""
     if not HAS_LUNAR:
         return '0'
     try:
@@ -140,10 +116,10 @@ def yin_grid_calc(year, month, day):
         ly = lunar.year
         lm = abs(lunar.month)
         ld = lunar.day
-        leap = lunar.month < 0
+        leap = bool(getattr(lunar, 'isleap', False)) or lunar.month < 0
         result = yang_grid_calc(ly, lm, ld)
         if leap:
-            result = '1' + str(result)
+            result = '1' + result
         return result
     except:
         return '0'
@@ -172,12 +148,12 @@ def half_supplement(shichen):
     return HALF_SUPPLEMENT_MAP.get(shichen, None)
 
 def adjust_date_for_zishi(date_str, is_before_zishi=True):
+    """原书口径：前子时 +1 天、后子时 −1 天（2026-12-15 改；旧版本前 +1 / 后不换日）"""
     try:
         date = datetime.strptime(date_str.replace('/', '-'), '%Y-%m-%d')
     except:
         date = datetime.strptime(date_str, '%Y-%m-%d')
-    if is_before_zishi:
-        date += timedelta(days=1)
+    date += timedelta(days=1 if is_before_zishi else -1)
     return date.year, date.month, date.day
 
 def get_lunar_po(year, month, day):
@@ -198,6 +174,11 @@ def calculate_nine_palace(date_str, shichen=None, is_before_zishi=True):
         date = datetime.strptime(date_str, '%Y-%m-%d')
     year, month, day = date.year, date.month, date.day
     is_zishi = shichen and '子时' in shichen
+    if is_zishi and shichen:
+        if '后子时' in shichen:
+            is_before_zishi = False
+        elif '前子时' in shichen:
+            is_before_zishi = True
     half_sup = half_supplement(shichen) if shichen else None
     half_sup1 = half_sup if is_zishi else None
 
@@ -235,9 +216,9 @@ def calculate_nine_palace(date_str, shichen=None, is_before_zishi=True):
         result['阴缺1'] = missing_numbers(yin_grid_2, lunar_po_2)
         result['半补1'] = half_sup1
         result['灵魂积分1'] = soul_2
-        result['子时说明'] = (f'前子时：实际属于下一天({adj_year}/{adj_month:02d}/{adj_day:02d})'
+        result['子时说明'] = (f'前子时：另一套取后一天({adj_year}/{adj_month:02d}/{adj_day:02d})'
                               if is_before_zishi
-                              else f'后子时：属于当天({year}/{month:02d}/{day:02d})')
+                              else f'后子时：另一套取前一天({adj_year}/{adj_month:02d}/{adj_day:02d})')
     else:
         yang_grid = yang_grid_calc(year, month, day)
         yin_grid = yin_grid_calc(year, month, day)

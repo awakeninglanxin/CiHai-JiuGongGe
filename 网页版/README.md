@@ -6,7 +6,7 @@
 > 命盘。文档与示例里的生日一律为**虚构样本**（用「化名 + 假生日」，不从任何截图/聊天记录抄真实参数）；
 > 页面运行时的查询记录只存本机浏览器 `localStorage`，不上传、不落库。详见 `.gitignore` 的拦截模式。
 
-- 体积 922,458 字节 · LF 10,420 行 · CR 0 · md5 `3a7d4b1934899be862bf2dd2acfe26a3`（含内嵌 lunar-javascript 排盘库）
+- 体积 936,548 字节 · LF 10,520 行 · CR 0 · md5 `7524f54a5628f961b949c63e7b8c11ba`（含内嵌 lunar-javascript 排盘库）
 - 无 `http://`、无 `<script src>`、无外链字体；农历表、干支排盘库与全部数据库都内嵌在文件里
 
 ## 阅读字号：整页 3× 放大（2026-11-20）
@@ -655,3 +655,29 @@ NODE="C:/Users/ThinkPad/.workbuddy/binaries/node/versions/22.22.2-6/node.exe"
 - 资料库节点 `B6qaEBdjtPpzPLbqr1SbJF`：baseVersion 18（线上旧发布态内容仍为版本 17 的 878,615 B）→ 提交 **版本 19**（910,537 B，+1300 / -346 行）→ 已发布 https://workbuddy.link/p/B6qaEBdjtPpzPLbqr1SbJF （发布态 948,055 B · md5 `55d98c3a1e3eb2af595de4a28dd9feb8`，含平台注入的 525 处 pnid 与 1 个平台 inject.js，无外链、无 fetch/XHR）；发布态本地托管回归 35/35 通过（15 标签、示例号码 139 7826 4156 解析、暗色、400px 无溢出）。
 - 本地正典 910,537 B · 10,254 行 · md5 `40f279b194b6331cb287c28a04126114`（版本 19 对应）。
 - 手机号速查表更正（第 2 位木：宜 7/8/9、忌 3）+ 双算法切换（慈海 v5 / 时历 APK）→ 本地正典 **922,458 B · LF 10,420 行 · md5 `3a7d4b1934899be862bf2dd2acfe26a3`**；本地 CDP 探针 37/37 通过；随后提交 **版本 21**（baseVersion 20，+610 / -443 行，922,458 B）→ 已发布 https://workbuddy.link/p/B6qaEBdjtPpzPLbqr1SbJF （发布态 **960,945 B** · md5 `4c517b350eaf0a841d11cacb695f1537`，含平台注入的 536 处 pnid 与 1 个平台 inject.js，0 外链、0 http(s) 原串）；发布态本地托管回归 **37/37 通过**（15 标签、默认 cihai/121121、APK 2000-01-07 → 0217101、v5 同日至 0101、时历 APK 步骤/结构/12宫/月历/稀有度、子时 4 盘、400px 无溢出、ch_algo 持久化、手机号第 2 行 `第2位|木|7 / 8 / 9|3`、示例号前五位 吉 3 凶 1、0 JS 错误）。
+- 网页正文改 **v5.1**（= 时历 APK `jggCompute` 口径；旧 v5.0 路线 / MultiSoul 九位特例 / 追加位排除主魂 / `fRule` 旧 v5 选项全部删除）→ 本地正典 **936,548 B · LF 10,520 行 · md5 `7524f54a5628f961b949c63e7b8c11ba`**（备份 `_bak_before_v51.html`）；提交 **版本 23**（baseVersion 22，+661 / −562）→ 已发布 https://workbuddy.link/p/B6qaEBdjtPpzPLbqr1SbJF （发布态 **975,326 B** · md5 `8f530d2e6837e55ab16dee9f62c95af2`，含平台注入 pnid 与 inject.js）；发布态探针 `_probe_v51.py` 通过：默认 2012-12-21 → 阳 `121121` / 阴 `1167`（mainBlock `21`、主魂 `2`、辅魂 `1211`）、闰月开关 2020-05-23 阴 `104419` ↔ 关 `04419`、结构卡 / 子时 / 算法与校验 / APK 原始版正常、`window.__errs` 为空。
+
+## 算法定案：v5.1 = 时历 APK jggCompute 公式（2026-12-15 晚）
+
+
+- 师命：「慈海 v5 yangCalc() 的逻辑是错的，你删除用 APK jggCompute() 的平替就 ok」。
+- 内核（块 2）：删除旧 `cihai` 分支的路线 B/A、合计=10 时「升魂+10+1」、MultiSoul 九位特例、追加位排除主魂的整套逻辑；`yangCalc` 的 `cihai` 分支改为 `yangParts()`（合计 ≤10 直拼、=10 补字面 `10`、>10 走和值链；`sec = 魄升魂 + body`；`mainBlock = root + jggReps(sec)` 不排除 root），返回 `route A/B/C`、`mainBlock`、`sec`、`bodyParts`。`apk` 分支 `apkCore` 原样保留；农历两边都用页面内嵌慈海表。
+- 网页只保留一个可选开关：闰月阴格前加 1（表单复选框，localStorage `ch_opt_leap`，进历史档案 / CSV；默认**开**；全区间 2,195 天）。旧 v5.0 的「主魂位再升排除数根」「合计=10 MultiSoul 特例」与 `fRule` 的旧 `v5` 选项**已从网页删除**（以 APK 为准，不递归、不排除数根）。
+- 子时 book 默认（前 +1 / 后 −1）。
+- 灵魂详情改按结构取（`structSoulDetail`）：主魂 = root、辅魂 = sec、主魂块 mainBlock 可两位，不再用 `yang[-1]/yang[:-1]` 截串。结构卡/十二宫 `engineStruct` 直接吃引擎结构（含 route C）。
+- 第 9 页频次库按 v5.1 默认开关重算 70,127 天：阳格 634 种、阴格 769 种、双格 13,059 种（旧 605 / 606 / 12,152）；`D.FREQ / D.JOINT` 已替换，稀有度打分公式不变。
+- 10 页步骤、10.①（闰月改成真开关）、10.⑦（APK 已知问题与差异）同步重写。
+- 回归：node 引擎 132 例逐项对齐 Python（0 差异）；全量 73,779 天 `cihai`（关闰月）与 `apkCore` 逐字节 0 差异；2,195 个闰月日全部 `1` 前缀；`gen_golden.py` + verify 12,608 项 0 失败；三份报告 21/21；无头 Chrome 探针：默认 2012-12-21 → 121121 / 1167（mainBlock 21、主魂 2、辅魂 1211）、2020-05-23 阴格 104419↔关 04419、MultiSoul 开 022221016、exclude_root 开 0119101、前子时调整格、APK 原始版与 9 页稀有度提示正常、0 JS 错误。
+- 闰月原书依据（IMA「卢先生经典语录资料包」「卢先生视频转文字的语录」检索）：
+  - 《基础入门学习》：「闰月的在九宫格前加一个数字1」
+  - 《九宫解译历史人物 2026.02.26》：「闰月的师兄，在九宫格前面再加一个数字 1，这个 1 要放在所有数字的前面」
+  - 《九宫格相关内容汇总》原则：「闰月前自动加1」
+  - 视频语录：「闰月生的人，他也带之一……闰二月就直接带个一，后面又带二」⟹ 只加前缀 1、月份数字不变（不把 2 写成 3）；闰月只在农历 ⟹ 只影响阴格；原书未提阳格加 1。
+
+### 收口补充（同日晚，师示后）
+
+- 主魂位再升**不递归、不排除数根**（APK 口径）：Python 核心 `DEFAULT_OPTS` 只剩 `zishi_rule='book'` 与 `leap_prefix=True`；`exclude_root / multi_soul` 开关删除，`yangParts` 只做一次 `jggReps(sec)`。
+- 路线只保留 `A / B / C`。
+- 查询工具两份副本 `查询工具/nine_palace_query.py`、`查询工具/九宫格核心算法.py` 已改为 v5.1；子时改为原书方向（前 +1 / 后 −1）。
+- 派生数据全部重算：`grid_frequency_data.json`（70,127 天，阳 634 / 阴 769）、`_build/freq*.json`、`data.json`、`golden.json`、`report_golden.json`、`九宫格数字组合生日日期/`（771 码，旧 799）、`文档说明/先天童子图库_v5.1重扫说明_20261215.md`（未改图名）。
+- `lunar_extended.py`（PyEphem）抽测 36 例 19 例不一致且闰月标志恒 False → 不接入，继续用 lunarcalendar。
